@@ -1387,6 +1387,27 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .leaflet-tooltip.lstop::before{display:none}
 #lmap.zst .leaflet-tooltip.lstop,#lmap.zst-m .leaflet-tooltip.lstop-m{display:block}
 #lmap:not(.zdot) .lstopdot{display:none}
+/* 29/11 : carte → fiche */
+.fiche.vt{animation:none!important}
+::view-transition-group(map-fiche){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,0,0,1);border-radius:16px;overflow:hidden}
+::view-transition-old(map-fiche),::view-transition-new(map-fiche){height:100%;width:100%;object-fit:none;object-position:left top}
+::view-transition-old(map-fiche){animation-duration:.18s}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
+::view-transition-group(*){animation-timing-function:cubic-bezier(.2,0,0,1);animation-duration:.32s}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* épingle qui pulse */
+@keyframes mapPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--accent)) 60%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+@keyframes mapPop{0%,100%{transform:scale(1)}35%{transform:scale(1.25)}}
+.lpin.pulse,.lclu.pulse{animation:mapPulse .65s ease-out 2,mapPop .5s cubic-bezier(.2,0,0,1)}
+.lclu.pulse{--c:var(--accent)}
+/* coche dessinée */
+.tick{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;animation:mapTick .32s cubic-bezier(.2,0,0,1) .05s forwards}
+@keyframes mapTick{to{stroke-dashoffset:0}}
+.done{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--good)!important}
+#oktoast{white-space:nowrap;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--bg);font:600 var(--fs-sm)/1.2 var(--body);box-shadow:0 6px 20px rgba(0,0,0,.25);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .25s cubic-bezier(.2,0,0,1)}
+#oktoast.on{opacity:1;transform:translate(-50%,0)}
+#oktoast .tick{color:var(--good-soft)}
+@media (prefers-reduced-motion:reduce){.tick{animation:none;stroke-dashoffset:0}#oktoast{transition:none}}
 .lclu b{font:700 var(--fs-md)/1 var(--body);color:var(--accent)}
 .fab-back{display:none}
 .bb-arca.bb-urg{display:flex;align-items:center;gap:var(--sp-2);min-height:48px;padding:0 var(--sp-4) 0 var(--sp-3);border-radius:var(--r-lg);background:var(--urgent);color:#fff;font:600 var(--fs-md)/1 var(--body)}
@@ -5661,7 +5682,7 @@ function realPins(){
     if(c.m.length===1){realPin(c.m[0]);return;}
     const ll=c.m.map(d=>GEO[d.id]),n=c.m.length,s=n<10?62:n<100?70:78;
     const at=[ll.reduce((a,g)=>a+g[0],0)/n,ll.reduce((a,g)=>a+g[1],0)/n];
-    const m=LF.marker(at,{icon:LF.divIcon({className:"",html:`<span class="lclu" style="width:${s}px"><b>${n}</b> lieux</span>`,iconSize:[s,30],iconAnchor:[s/2,15]}),keyboard:true,title:n+" lieux : n° "+c.m.map(d=>numOf[d.id]).join(", ")+" (toucher pour zoomer)",zIndexOffset:500});
+    const m=LF.marker(at,{icon:LF.divIcon({className:"",html:`<span class="lclu" data-ids=" ${c.m.map(d=>d.id).join(" ")} " style="width:${s}px"><b>${n}</b> lieux</span>`,iconSize:[s,30],iconAnchor:[s/2,15]}),keyboard:true,title:n+" lieux : n° "+c.m.map(d=>numOf[d.id]).join(", ")+" (toucher pour zoomer)",zIndexOffset:500});
     m.on("click",e=>{LF.DomEvent.stopPropagation(e);closeBubble();
       const b=LF.latLngBounds(ll);
       if(b.getNorthEast().distanceTo(b.getSouthWest())<25){REAL.map.setView(at,17);return;}
@@ -5767,6 +5788,19 @@ function cardsSplit(list){
   if(!inM.length||!out.length)return (out.length&&!inM.length?`<div class="subdiv out">Hors de Marseille</div>`:"")+list.map(card).join("");
   return `<div class="subdiv">Marseille et Allauch · ${inM.length}</div>`+inM.map(card).join("")+`<div class="subdiv out">Hors de Marseille · ${out.length}</div>`+out.map(card).join("");
 }
+/* 29/11 : quand un filtre change, les cartes qui disparaissent s'effacent et les autres glissent à leur place (seulement celles à l'écran, pour rester léger) */
+function vtRender(){
+  if(!document.startViewTransition||VT.busy||matchMedia("(prefers-reduced-motion:reduce)").matches){render();return;}
+  const nm=id=>"c-"+id.replace(/[^A-Za-z0-9_-]/g,"_");
+  const named=[...document.querySelectorAll("#out .card")].filter(c=>{const r=c.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;}).slice(0,14).map(c=>c.dataset.id);
+  const tag=()=>named.forEach(id=>{const c=document.querySelector('#out .card[data-id="'+id+'"]');if(c)c.style.viewTransitionName=nm(id);});
+  tag();VT.busy=1;const vt=document.startViewTransition(()=>{render();tag();});
+  vt.finished.finally(()=>{document.querySelectorAll("#out .card").forEach(c=>c.style.viewTransitionName="");VT.busy=0;});}
+/* le nombre de lieux défile jusqu'à sa nouvelle valeur */
+function countTo(el,txt){const m=/^(\d+)( .*)$/.exec(txt),prev=el.dataset.n===undefined||el.dataset.n===""?NaN:+el.dataset.n;
+  if(!m||!(prev>=0)||prev===+m[1]||el.closest("[hidden]")||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=txt;el.dataset.n=m?m[1]:"";return;}
+  const to=+m[1],t0=performance.now(),dur=320;el.dataset.n=to;cancelAnimationFrame(el._r);
+  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3),v=Math.round(prev+(to-prev)*e);el.textContent=v+(v>1?" lieux":" lieu");if(k<1)el._r=requestAnimationFrame(step);else el.textContent=txt;};el._r=requestAnimationFrame(step);}
 function render(){
   const n0=needs();
   const items=D.filter(d=>base(d,S)&&matched(d,S).length&&accOk(d));
@@ -5778,7 +5812,7 @@ function render(){
   document.getElementById("out").innerHTML=keys.map(k=>`<section><div class="group-h" style="--c:var(--t-${k==="match"?"cmp":k})"><i></i><h2>${GROUPS[k]}</h2><span>${groups[k].length}</span></div><div class="cards">${cardsSplit(groups[k])}</div></section>`).join("");
   const n=items.length;
   const nU=items.filter(d=>d.t.includes("urg")).length,nM=items.filter(d=>d.t.includes("mob")).length,nC=items.filter(d=>d.t.includes("cmp")).length,nO=n-nU-nM-nC;
-  document.getElementById("count").textContent=psy?(n?`${n} lieu${n>1?"x":""}`:"Aucun résultat"):(n?`${n} lieu${n>1?"x":""}`:"Aucun lieu");
+  countTo(document.getElementById("count"),psy?(n?`${n} lieu${n>1?"x":""}`:"Aucun résultat"):(n?`${n} lieu${n>1?"x":""}`:"Aucun lieu"));
   const off=items.filter(d=>GEO[d.id]&&!inFrame(GEO[d.id])).length;
   document.getElementById("countsub").textContent=psy?(S.only?famLabel():[nC&&`${nC} CMP`,nM&&`${nM} équipes mobiles`,nU&&`${nU} urgences`,nO&&`${nO} autres`].filter(Boolean).join(" · ")):off?`dont ${off} hors carte`:"Touchez un numéro sur la carte";
   /* pastilles */
@@ -5824,11 +5858,11 @@ const accOn=()=>ACCF.some(([k])=>S.acc[k]);
 function accOk(d){return (!S.acc.open||(openState(d)||{}).open)&&(!S.acc.sr||d.sr)&&(!S.acc.cs||d.scs);}
 document.addEventListener("touchstart",()=>{},{passive:true});
 function accHtml(){return ACCF.map(([k,l])=>`<button type="button" class="chip tog" data-acc="${k}" aria-pressed="${!!S.acc[k]}">${S.acc[k]?"✓ ":""}${l}</button>`).join("");}
-document.getElementById("filt").addEventListener("change",e=>{const x=e.target.closest("[data-fsel]");if(!x)return;S[x.dataset.fsel]=x.value;selId=null;render();});
+document.getElementById("filt").addEventListener("change",e=>{const x=e.target.closest("[data-fsel]");if(!x)return;S[x.dataset.fsel]=x.value;selId=null;vtRender();});
 document.getElementById("filt").addEventListener("click",e=>{const fb=e.target.closest("[data-flt]");
-  if(fb){const k=fb.dataset.flt;S[k]=S[k]==="non"?"oui":"non";if(k==="lg")S.lgSet=true;if(S[k]==="non"&&typeof track==="function")track("categorie","filtre-"+k);selId=null;render();return;}
+  if(fb){const k=fb.dataset.flt;S[k]=S[k]==="non"?"oui":"non";if(k==="lg")S.lgSet=true;if(S[k]==="non"&&typeof track==="function")track("categorie","filtre-"+k);selId=null;vtRender();return;}
   const b=e.target.closest("[data-acc]");if(!b)return;const k=b.dataset.acc;S.acc[k]=S.acc[k]?0:1;
-  if(S.acc[k]&&typeof track==="function")track("categorie","filtre-"+k);selId=null;render();});
+  if(S.acc[k]&&typeof track==="function")track("categorie","filtre-"+k);selId=null;vtRender();});
 document.getElementById("chips").addEventListener("change",e=>{if(e.target.id==="subsel"){S.sub=e.target.value;if(S.only==="hospit"&&S.sub==="hospit"&&!S.hsect){openHospSect();return;}selId=null;render();window.scrollTo({top:0});}});
 document.getElementById("chips").addEventListener("click",e=>{const c=e.target.closest("[data-to]");if(c)go(c.dataset.to);});
 document.getElementById("modify").addEventListener("click",()=>go(S.mode==="psy"?"p1":"q1"));
@@ -5975,6 +6009,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-openfiche]
 function openFiche(id){document.documentElement.classList.remove("nofx");if(leaveT)hideNow();
   const d=D.find(x=>x.id===id);if(!d)return;
   if(!fEl.hidden&&fEl.dataset.id===id)return;
+  /* 29/11 : la carte touchée s'agrandit jusqu'à devenir la fiche */
+  const src=fEl.hidden&&!VT.busy&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches?visCard(id):null;
+  if(src){VT.busy=1;src.style.viewTransitionName="map-fiche";
+    const vt=document.startViewTransition(()=>{src.style.viewTransitionName="";fEl.classList.add("vt");openFicheNow(d);fEl.style.viewTransitionName="map-fiche";});
+    vt.finished.finally(()=>{fEl.style.viewTransitionName="";fEl.classList.remove("vt");VT.busy=0;});return;}
+  openFicheNow(d);}
+function openFicheNow(d){const id=d.id;VT.tok=(VT.tok||0)+1;
   if(typeof track==="function")track("fiche",id);
   lastFocus=document.activeElement;
   fEl.innerHTML=fiche(d);fEl.dataset.id=id;fEl.hidden=false;document.body.classList.add("locked");fEl.scrollTop=0;
@@ -5999,8 +6040,21 @@ function foldSecs(){fEl.querySelectorAll("section.sec").forEach(sec=>{const h=se
   [...sec.childNodes].forEach(n=>dt.appendChild(n));sec.appendChild(dt);});}
 /* 28/11 : au retour, la fiche glisse vers la droite avant de disparaître */
 let leaveT=null;
-function hideNow(){clearTimeout(leaveT);leaveT=null;fEl.classList.remove("leaving");if(fEl.hidden)return;fEl.hidden=true;fEl.innerHTML="";fEl.dataset.id="";document.body.classList.remove("locked");if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
+function hideNow(){clearTimeout(leaveT);leaveT=null;fEl.classList.remove("leaving");if(fEl.hidden)return;const wasId=fEl.dataset.id;setTimeout(()=>pulsePin(wasId),VT.busy?450:80);fEl.hidden=true;fEl.innerHTML="";fEl.dataset.id="";document.body.classList.remove("locked");if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
+/* 29/11 : en revenant d'une fiche, son numéro sur le plan pulse un instant */
+function pulsePin(id){if(!id||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const p=document.querySelector('#lmap .lpin[data-id="'+id+'"]')||[...document.querySelectorAll('#lmap .lclu')].find(x=>(x.dataset.ids||"").includes(" "+id+" "));if(!p)return;
+  p.classList.remove("pulse");void p.getBoundingClientRect();p.classList.add("pulse");setTimeout(()=>p.classList.remove("pulse"),1400);}
+/* carte de résultat visible à l'écran pour une fiche donnée */
+const VT={busy:0,tok:0};
+function visCard(id){const c=document.querySelector('.view:not([hidden]) .card[data-id="'+id+'"]');if(!c)return null;const r=c.getBoundingClientRect();return r.bottom>40&&r.top<innerHeight-40?c:null;}
 function hideFiche(){if(fEl.hidden||leaveT)return;
+  /* 29/11 : au retour, la fiche se replie dans sa carte si elle est à l'écran */
+  if(NAVD==="back"&&document.startViewTransition&&!VT.busy&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const id=fEl.dataset.id;
+    document.body.classList.remove("locked");const dst=visCard(id);
+    if(dst){VT.busy=1;fEl.style.viewTransitionName="map-fiche";
+      const tok=VT.tok;const vt=document.startViewTransition(()=>{fEl.style.viewTransitionName="";if(VT.tok===tok)hideNow();dst.style.viewTransitionName="map-fiche";});
+      vt.finished.finally(()=>{dst.style.viewTransitionName="";VT.busy=0;});return;}
+    else document.body.classList.add("locked");}
   if(NAVD==="back"&&!matchMedia("(prefers-reduced-motion:reduce)").matches){fEl.classList.add("leaving");document.body.classList.remove("locked");leaveT=setTimeout(hideNow,200);}
   else hideNow();}
 const closeFiche=()=>back();
@@ -6030,11 +6084,14 @@ function shareFiche(d){
   shEl.hidden=false;
 }
 function closeShare(){shEl.hidden=true;}
+/* 29/11 : petite confirmation avec une coche qui se dessine */
+function okToast(msg){let t=document.getElementById("oktoast");if(!t){t=document.createElement("div");t.id="oktoast";t.setAttribute("role","status");document.body.appendChild(t);}
+  t.innerHTML='<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg><span></span>';t.querySelector("span").textContent=msg;t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2200);}
 shEl.addEventListener("click",e=>{
   if(e.target===shEl||e.target.closest("[data-closeshare]"))return closeShare();
-  if(e.target.closest("#sh-native")){navigator.share({text:shText}).then(closeShare,()=>{});return;}
+  if(e.target.closest("#sh-native")){navigator.share({text:shText}).then(()=>{closeShare();okToast("Fiche partagée");},()=>{});return;}
   const c=e.target.closest("#sh-copy");if(c)return copy(shText,c);
-  if(e.target.closest("#sh-sms,#sh-wa")){if(typeof track==="function")track("partage",e.target.closest("#sh-sms")?"sms":"whatsapp");setTimeout(closeShare,300);}
+  if(e.target.closest("#sh-sms,#sh-wa")){okToast(e.target.closest("#sh-sms")?"Message prêt dans SMS":"Message prêt dans WhatsApp");if(typeof track==="function")track("partage",e.target.closest("#sh-sms")?"sms":"whatsapp");setTimeout(closeShare,300);}
   const sf=e.target.closest("[data-shfile]");if(sf){const d=D.find(x=>x.id===fEl.dataset.id);if(d)sendFiche(d,sf.dataset.shfile,sf);}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!shEl.hidden)closeShare();});
@@ -6221,7 +6278,7 @@ window.addEventListener("beforeprint",()=>{if(!document.body.classList.contains(
 function copy(text,btn,el){
   if(!btn.dataset.label)btn.dataset.label=btn.textContent;
   const label=btn.dataset.label;
-  const done=()=>{btn.textContent="Copié";clearTimeout(btn._t);btn._t=setTimeout(()=>btn.textContent=label,1500)};
+  const done=()=>{btn.innerHTML='<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg><span>Copié</span>';btn.classList.add("done");clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=label;btn.classList.remove("done");},1600)};
   const fallback=()=>{if(el&&el.select){el.focus();el.select();}else{const v=btn.closest(".crow")?.querySelector(".v");if(v){const r=document.createRange();r.selectNodeContents(v);const s=getSelection();s.removeAllRanges();s.addRange(r);}}};
   try{navigator.clipboard.writeText(text).then(done,fallback)}catch(_){fallback()}
 }
@@ -6425,7 +6482,7 @@ const VIEWS={q1:"v-q1",p1:"v-p1",q2:"v-q2",resultats:"v-res",recherche:"v-search
 const PARENT=e=>e==="recherche"?(S.mode==="psy"?"p1":"q1"):e.startsWith("fiche:")?"resultats":e==="resultats"?(S.mode==="psy"?"p1":"q2"):(S.mode==="psy"?"p1":"q1");
 let stack=[],skipPop=0,skipT=0;
 const tok=e=>e.replace(":","-");
-let navT=null;function show(v){if(NAVD){const h=document.documentElement;h.dataset.nav=NAVD;void document.body.offsetWidth;clearTimeout(navT);navT=setTimeout(()=>{delete h.dataset.nav;},500);}
+let navT=null;function show(v){if(NAVD&&!VT.busy){const h=document.documentElement;h.dataset.nav=NAVD;void document.body.offsetWidth;clearTimeout(navT);navT=setTimeout(()=>{delete h.dataset.nav;},500);}
   if(!document.documentElement.classList.contains("booting"))document.documentElement.classList.remove("nofx");
   Object.entries(VIEWS).forEach(([k,id])=>document.getElementById(id).hidden=k!==v);
   document.querySelectorAll(".modetabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.mode===S.mode));

@@ -1403,7 +1403,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
 /* coche dessinée */
 .tick{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;animation:mapTick .32s cubic-bezier(.2,0,0,1) .05s forwards}
 @keyframes mapTick{to{stroke-dashoffset:0}}
-.done{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--good)!important}
+.slidefx{position:relative;overflow:hidden}
+.slidefx .slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--good);color:var(--on-accent,#fff);font:inherit;font-weight:700;border-radius:inherit;transform:translateX(101%);transition:transform .3s cubic-bezier(.2,0,0,1);pointer-events:none}
+.slidefx.done .slide{transform:none}
+.slidefx .slide .tick{animation-delay:.18s}
+@media (prefers-reduced-motion:reduce){.slidefx .slide{transition:none}}
 #oktoast{white-space:nowrap;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--bg);font:600 var(--fs-sm)/1.2 var(--body);box-shadow:0 6px 20px rgba(0,0,0,.25);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .25s cubic-bezier(.2,0,0,1)}
 #oktoast.on{opacity:1;transform:translate(-50%,0)}
 #oktoast .tick{color:var(--good-soft)}
@@ -6278,7 +6282,10 @@ window.addEventListener("beforeprint",()=>{if(!document.body.classList.contains(
 function copy(text,btn,el){
   if(!btn.dataset.label)btn.dataset.label=btn.textContent;
   const label=btn.dataset.label;
-  const done=()=>{btn.innerHTML='<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg><span>Copié</span>';btn.classList.add("done");clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=label;btn.classList.remove("done");},1600)};
+  /* 29/11 : un panneau vert glisse depuis la droite sur le bouton (inspiré de « moves-button », Uiverse.io, licence MIT) */
+  const done=()=>{btn.classList.add("slidefx");let sl=btn.querySelector(".slide");if(!sl){sl=document.createElement("span");sl.className="slide";sl.setAttribute("aria-hidden","true");btn.appendChild(sl);}
+    sl.innerHTML='<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg><span>Copié</span>';btn.classList.remove("done");void sl.offsetWidth;btn.classList.add("done");btn.setAttribute("aria-label",label+" : copié");
+    clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.classList.remove("done");btn.removeAttribute("aria-label");},1600)};
   const fallback=()=>{if(el&&el.select){el.focus();el.select();}else{const v=btn.closest(".crow")?.querySelector(".v");if(v){const r=document.createRange();r.selectNodeContents(v);const s=getSelection();s.removeAllRanges();s.addRange(r);}}};
   try{navigator.clipboard.writeText(text).then(done,fallback)}catch(_){fallback()}
 }

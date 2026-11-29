@@ -1527,12 +1527,12 @@ html:not([data-loaded]) .view:not([hidden]) main{animation:mapFade var(--dur-2) 
 html[data-sw="r"] .view:not([hidden]) main{animation:mapFromR var(--dur-3) var(--ease) backwards}
 html[data-sw="l"] .view:not([hidden]) main{animation:mapFromL var(--dur-3) var(--ease) backwards}
 html[data-loaded] .opts .op{animation:none}
-@keyframes mapBackIn{from{opacity:0;transform:translateX(-64px)}to{opacity:1;transform:none}}
-@keyframes mapFwdIn{from{opacity:0;transform:translateX(64px)}to{opacity:1;transform:none}}
+@keyframes mapBackIn{from{opacity:.35;transform:translateX(-56px)}to{opacity:1;transform:none}}
+@keyframes mapFwdIn{from{opacity:.35;transform:translateX(56px)}to{opacity:1;transform:none}}
 @keyframes mapLeave{from{opacity:1;transform:none}to{opacity:0;transform:translateX(48px)}}
 html[data-nav="back"] .view:not([hidden]) main{animation:mapBackIn var(--dur-3) var(--ease) backwards}
 html[data-nav="fwd"] .view:not([hidden]) main{animation:mapFwdIn var(--dur-3) var(--ease) backwards}
-html[data-nav="back"] .card{animation:none}
+html[data-nav] .card,html[data-nav] .opts .op,html[data-nav] .view main *{animation:none!important}
 .fiche.leaving{animation:mapLeave .2s var(--ease) forwards;pointer-events:none}
 @supports selector(:has(*)){
   .modetabs{position:relative}
@@ -5743,7 +5743,8 @@ function miniReal(d){
     LF.marker(pos,{interactive:false,keyboard:false,icon:LF.divIcon({className:"",html:`<span class="stlab">${st.lines.map(l=>`<i class="${l}">${l}</i>`).join("")}${esc(st.name)}</span>`,iconSize:null,iconAnchor:[-6,10]})}).addTo(m);});
   if(pts.length>1)m.fitBounds(pts,{paddingTopLeft:[30,30],paddingBottomRight:[60,56],maxZoom:16});
   LF.marker(g,{interactive:false,keyboard:false,icon:LF.divIcon({className:"",html:`<span class="lpin mm" style="--c:var(--t-${kindOf[d.id]||d.t[0]})"></span>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
-  setTimeout(()=>m.invalidateSize(),60);
+  /* recalcule la taille une fois la fiche posée (aussi après l'animation carte → fiche) */
+  const fix=()=>{if(box.isConnected&&m._mapPane)try{m.invalidateSize();}catch(e){}};setTimeout(fix,60);setTimeout(fix,520);
 }
 REAL.on=realInit();
 window.addEventListener("offline",realFallback);
@@ -6510,7 +6511,7 @@ const VIEWS={q1:"v-q1",p1:"v-p1",q2:"v-q2",resultats:"v-res",recherche:"v-search
 const PARENT=e=>e==="recherche"?(S.mode==="psy"?"p1":"q1"):e.startsWith("fiche:")?"resultats":e==="resultats"?(S.mode==="psy"?"p1":"q2"):(S.mode==="psy"?"p1":"q1");
 let stack=[],skipPop=0,skipT=0;
 const tok=e=>e.replace(":","-");
-let navT=null;function show(v){if(NAVD&&!VT.busy){const h=document.documentElement;h.dataset.nav=NAVD;void document.body.offsetWidth;clearTimeout(navT);navT=setTimeout(()=>{delete h.dataset.nav;},500);}
+let navT=null;function show(v){if(NAVD&&!VT.busy){const h=document.documentElement;h.dataset.nav=NAVD;void document.body.offsetWidth;clearTimeout(navT);navT=setTimeout(()=>{delete h.dataset.nav;},1500);const mm=document.querySelector(".view:not([hidden]) main");if(mm){const end=e=>{if(e.target!==mm)return;mm.removeEventListener("animationend",end);clearTimeout(navT);delete h.dataset.nav;};mm.addEventListener("animationend",end);}}
   if(!document.documentElement.classList.contains("booting"))document.documentElement.classList.remove("nofx");
   Object.entries(VIEWS).forEach(([k,id])=>document.getElementById(id).hidden=k!==v);
   document.querySelectorAll(".modetabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.mode===S.mode));

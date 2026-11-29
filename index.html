@@ -358,6 +358,21 @@ html.nofx *,html.nofx *::before,html.nofx *::after{animation:none!important}
 .mmhome svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mmhome .ar{display:none;transform-origin:12px 12px;transform:rotate(var(--ang,0rad))}
 .mmhome.out .ar{display:inline}.mmhome.out .tg{display:none}
+/* 29/11 : boutons « Donner la fiche » : le bouton se remplit de gauche à droite (bleu mer → violet → prune) ;
+   pour le PDF et l'image, le remplissage sert de barre d'avancement.
+   From Uiverse.io by xueyuantan - https://uiverse.io/xueyuantan/rotten-pig-19
+   MIT License, Copyright (c) xueyuantan (????) */
+.mailbox .btn,#sharesheet .shgrid .btn{position:relative;overflow:hidden;isolation:isolate;transition:color .35s}
+:is(.mailbox .btn,#sharesheet .shgrid .btn)::after{content:"";position:absolute;inset:0 auto 0 0;width:0;border-radius:inherit;background-image:linear-gradient(to right,var(--brand-sea) 0%,var(--brand-violet) 70%,var(--brand-prune) 100%);z-index:-1;pointer-events:none}
+:is(.mailbox .btn,#sharesheet .shgrid .btn).fpulse::after{animation:mapFill .9s ease-in-out}
+:is(.mailbox .btn,#sharesheet .shgrid .btn).fpulse{animation:mapFillC .9s ease-in-out}
+@keyframes mapFill{0%{width:0;opacity:1}45%,70%{width:100%;opacity:1}100%{width:100%;opacity:0}}
+@keyframes mapFillC{0%,100%{}35%,75%{color:#fff}}
+:is(.mailbox .btn,#sharesheet .shgrid .btn).fprog{color:#fff!important;opacity:1!important}
+:is(.mailbox .btn,#sharesheet .shgrid .btn).fprog::after{width:92%;transition:width 2.6s cubic-bezier(.2,.6,.3,1)}
+:is(.mailbox .btn,#sharesheet .shgrid .btn).fprog.fdone::after{width:100%;transition:width .18s ease-out}
+@media (hover:hover){:is(.mailbox .btn,#sharesheet .shgrid .btn):not(.fprog):hover::after{width:100%;transition:width .5s ease}:is(.mailbox .btn,#sharesheet .shgrid .btn):not(.fprog):hover{color:#fff}}
+@media (prefers-reduced-motion:reduce){:is(.mailbox .btn,#sharesheet .shgrid .btn)::after{transition:none!important;animation:none!important}}
 .bubble.rad{left:0;right:auto;bottom:auto;width:0;height:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;max-height:none;display:block;z-index:30}
 .bubble.rad .rlab{position:absolute;transform:translate(-50%,-100%) translateY(6px);width:max-content;max-width:240px;background:var(--surface);color:var(--fg);font:600 var(--fs-sm)/1.3 var(--body);padding:8px 12px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.22);text-align:center;opacity:0;transition:opacity .2s var(--ease),transform .25s cubic-bezier(.2,0,0,1);pointer-events:none}
 .bubble.rad.open .rlab{opacity:1;transform:translate(-50%,-100%)}
@@ -5458,6 +5473,8 @@ optsEl.addEventListener("click",e=>{const b=e.target.closest(".op");if(!b)return
   pressGo(b,()=>{S.types=[b.dataset.k];S.csub="";S.q="";{const qi=document.getElementById("q");if(qi)qi.value="";}paintQ1();goQ2();});});
 /* 28/11 : le bouton reste enfoncé un instant avant d'ouvrir les résultats, sinon l'écran change avant qu'on voie l'appui */
 function pressGo(b,fn){fn();}
+document.addEventListener("click",e=>{const b=e.target.closest(".mailbox .btn,#sharesheet .shgrid .btn");if(!b||b.matches("[data-file],[data-shfile]")||b.classList.contains("fprog"))return;
+  b.classList.remove("fpulse");void b.offsetWidth;b.classList.add("fpulse");clearTimeout(b._fp);b._fp=setTimeout(()=>b.classList.remove("fpulse"),950);});
 /* 29/11 : chaque bouton s'enfonce, même sur un appui très bref (la classe reste au moins 160 ms) */
 {const SEL='button,a[href],summary,[role=button],label.ftog,.seg label,select';let pd=null,t0=0;
  document.addEventListener("pointerdown",e=>{const bb=e.target.closest("#bubble");if(bb)window.LASTBUB={r:(e.target.closest(".rit")||bb).getBoundingClientRect(),t:performance.now()};const b=e.target.closest(SEL);if(!b||b.disabled||b.closest(".leaflet-container"))return;pd=b;t0=performance.now();b.classList.add("pressing");},{passive:true,capture:true});
@@ -6258,11 +6275,13 @@ async function ficheFile(d,fmt){
 }
 async function sendFiche(d,fmt,btn){
   /* 29/11 : petite animation d'attente pendant la fabrication du fichier (tourne même si la page est occupée) */
-  const old=btn.innerHTML;btn.disabled=true;btn.classList.add("busy");btn.setAttribute("aria-busy","true");
-  btn.innerHTML='<span class="spin" aria-hidden="true"></span><span>Préparation…</span><span class="busybar" aria-hidden="true"></span>';
+  const old=btn.innerHTML,fill=btn.matches(".mailbox .btn,#sharesheet .shgrid .btn");btn.disabled=true;btn.setAttribute("aria-busy","true");
+  if(fill){btn.classList.add("fprog");btn.innerHTML='<span>Préparation…</span>';}
+  else{btn.classList.add("busy");btn.innerHTML='<span class="spin" aria-hidden="true"></span><span>Préparation…</span><span class="busybar" aria-hidden="true"></span>';}
   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,40)));
   try{
     const f=await ficheFile(d,fmt);btn.classList.remove("busy");
+    if(fill){btn.classList.add("fdone");btn.innerHTML='<span>Prêt</span>';await new Promise(r=>setTimeout(r,260));}
     if(navigator.canShare&&navigator.canShare({files:[f]})){
       try{await navigator.share({files:[f],title:d.n,text:d.n+" – "+(d.a||"")});}catch(e){if(e&&e.name!=="AbortError")throw e;}
     }else{
@@ -6271,7 +6290,7 @@ async function sendFiche(d,fmt,btn){
       btn.textContent="Téléchargé";await new Promise(r=>setTimeout(r,1500));
     }
   }catch(e){btn.textContent="Échec, réessayez";await new Promise(r=>setTimeout(r,1800));}
-  btn.classList.remove("busy");btn.removeAttribute("aria-busy");btn.innerHTML=old;btn.disabled=false;
+  btn.classList.remove("busy","fprog","fdone");btn.removeAttribute("aria-busy");btn.innerHTML=old;btn.disabled=false;
 }
 let PR=null;
 function printFiche(d){
@@ -6374,7 +6393,8 @@ function copy(text,btn,el){
   if(!btn.dataset.label)btn.dataset.label=btn.textContent;
   const label=btn.dataset.label;
   /* 29/11 : un panneau vert glisse depuis la droite sur le bouton (inspiré de « moves-button », Uiverse.io, licence MIT) */
-  const done=()=>{btn.classList.add("slidefx");let sl=btn.querySelector(".slide");if(!sl){sl=document.createElement("span");sl.className="slide";sl.setAttribute("aria-hidden","true");btn.appendChild(sl);}
+  const done=()=>{if(btn.matches(".mailbox .btn,#sharesheet .shgrid .btn")){btn.textContent="Copié ✓";clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=label;},1400);return;}
+    btn.classList.add("slidefx");let sl=btn.querySelector(".slide");if(!sl){sl=document.createElement("span");sl.className="slide";sl.setAttribute("aria-hidden","true");btn.appendChild(sl);}
     sl.innerHTML='<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg><span>Copié</span>';btn.classList.remove("done");void sl.offsetWidth;btn.classList.add("done");btn.setAttribute("aria-label",label+" : copié");
     clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.classList.remove("done");btn.removeAttribute("aria-label");},1600)};
   const fallback=()=>{if(el&&el.select){el.focus();el.select();}else{const v=btn.closest(".crow")?.querySelector(".v");if(v){const r=document.createRange();r.selectNodeContents(v);const s=getSelection();s.removeAllRanges();s.addRange(r);}}};

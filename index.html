@@ -393,6 +393,8 @@ html.nofx *,html.nofx *::before,html.nofx *::after{animation:none!important}
 .bubble.rad .rit svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bubble.rad .rfiche{background:var(--c,var(--accent))}
 .bubble.rad .rggl{background:var(--accent)}
+.bubble.rad.shut .rit{transition:transform .26s cubic-bezier(.4,0,1,1),opacity .2s ease-in;transition-delay:calc(.05s * (1 - var(--i)))}
+.bubble.rad.shut .rlab{transition:opacity .18s ease-in,transform .22s ease-in}
 @media (prefers-reduced-motion:reduce){.bubble.rad .rit,.bubble.rad .rlab{transition:none}}
 .bubble .bh{display:flex;justify-content:space-between;gap:var(--sp-2);align-items:start}
 .bubble b{font:600 var(--fs-md)/1.25 var(--display)}
@@ -5653,7 +5655,7 @@ const RICO={fiche:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a
 function pinEl(id){return document.querySelector('#lmap .lpin[data-id="'+id+'"]')||document.querySelector('#map [data-id="'+id+'"]');}
 function bubblePin(id){
   const d=D.find(x=>x.id===id);selId=id;offSel=null;
-  const b=document.getElementById("bubble");b.classList.remove("rad");b.style.left=b.style.top="";
+  const b=document.getElementById("bubble");clearTimeout(b._ct);b.classList.remove("shut");b.classList.remove("rad");b.style.left=b.style.top="";
   markSel();const pe=pinEl(id),host=b.offsetParent||b.parentElement;
   if(pe&&host){const hr=host.getBoundingClientRect(),pr=pe.getBoundingClientRect();
     if(pr.width&&pr.top>=hr.top-4&&pr.bottom<=hr.bottom+4&&pr.left>=hr.left-4&&pr.right<=hr.right+4){
@@ -5675,7 +5677,7 @@ function bubblePin(id){
   <div class="row"><button class="btn primary" type="button" data-open="${id}">Voir la fiche</button><a class="btn" href="${mapUrl(d)}" target="_blank" rel="noopener">${ico("pin")}Google Maps</a></div>`;
   b.hidden=false;markSel();
 }
-function bubbleEdge(c){
+function bubbleEdge(c){{const b0=document.getElementById("bubble");clearTimeout(b0._ct);b0.classList.remove("shut");}
   const arr=document.getElementById("map")._outside[c]||[];selId=null;offSel=c;markSel();
   const b=document.getElementById("bubble");b.classList.remove("rad","open");b.style.left=b.style.top="";
   b.innerHTML=`<div class="bh"><b>${esc(c)} · ${arr.length} lieu${arr.length>1?"x":""}</b><button class="x" type="button" data-closebubble aria-label="Fermer">×</button></div>
@@ -5691,7 +5693,12 @@ function markSel(){
   document.querySelectorAll("#out .card").forEach(c=>c.classList.toggle("sel",c.dataset.id===selId));
 }
 const mapEl=document.getElementById("map");
-const closeBubble=()=>{const b=document.getElementById("bubble");b.hidden=true;b.classList.remove("open");selId=null;offSel=null;markSel();};
+/* 29/11 : sur le plan, le menu en cercles se referme en sens inverse (les ronds rentrent vers le point, le nom s'efface) */
+const closeBubble=()=>{const b=document.getElementById("bubble");clearTimeout(b._ct);
+  if(b.classList.contains("rad")&&b.classList.contains("open")&&!b.hidden&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+    b.classList.remove("open");b.classList.add("shut");b._ct=setTimeout(()=>{b.hidden=true;b.classList.remove("shut");},300);}
+  else{b.hidden=true;b.classList.remove("open","shut");}
+  selId=null;offSel=null;markSel();};
 mapEl.addEventListener("click",e=>{const p=e.target.closest(".pin");if(p)return bubblePin(p.dataset.id);closeBubble();});
 mapEl.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const p=e.target.closest(".pin");if(!p)return;e.preventDefault();bubblePin(p.dataset.id);});
 document.getElementById("offmap").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;if(offSel===b.dataset.c)return closeBubble();bubbleEdge(b.dataset.c);});

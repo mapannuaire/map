@@ -1383,10 +1383,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 /* 28/11 : un groupe se lit « 6 lieux » (pastille allongée), pour ne pas le confondre avec la fiche n° 6 */
 .lclu{display:flex;align-items:center;justify-content:center;gap:3px;height:30px;border-radius:15px;background:var(--surface);color:var(--fg);font:500 12px/1 var(--body);border:2px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .lauto{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface);color:var(--t-rdr);border:2px solid var(--t-rdr);box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.leaflet-tooltip.lstop{display:none;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--fg);border:0;box-shadow:none;padding:1px 4px;border-radius:4px;font:500 11px/1.2 var(--body);white-space:nowrap}
-.leaflet-tooltip.lstop::before{display:none}
-#lmap.zst .leaflet-tooltip.lstop,#lmap.zst-m .leaflet-tooltip.lstop-m{display:block}
-#lmap:not(.zdot) .lstopdot{display:none}
+.lstop{display:inline-block;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--fg);padding:1px 4px;border-radius:4px;font:500 11px/1.2 var(--body);white-space:nowrap;pointer-events:none}
 /* 29/11 : carte → fiche */
 .fiche.vt{animation:none!important}
 ::view-transition-group(map-fiche){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,0,0,1);border-radius:16px;overflow:hidden}
@@ -5445,12 +5442,12 @@ optsEl.addEventListener("click",e=>{const b=e.target.closest(".op");if(!b)return
 function pressGo(b,fn){fn();}
 /* 29/11 : chaque bouton s'enfonce, même sur un appui très bref (la classe reste au moins 160 ms) */
 {const SEL='button,a[href],summary,[role=button],label.ftog,.seg label,select';let pd=null,t0=0;
- document.addEventListener("pointerdown",e=>{const b=e.target.closest(SEL);if(!b||b.disabled||b.closest(".leaflet-container"))return;pd=b;t0=performance.now();b.classList.add("pressing");},{passive:true,capture:true});
+ document.addEventListener("pointerdown",e=>{const bb=e.target.closest("#bubble");if(bb)window.LASTBUB={r:bb.getBoundingClientRect(),t:performance.now()};const b=e.target.closest(SEL);if(!b||b.disabled||b.closest(".leaflet-container"))return;pd=b;t0=performance.now();b.classList.add("pressing");},{passive:true,capture:true});
  const up=()=>{const b=pd;if(!b)return;pd=null;setTimeout(()=>b.classList.remove("pressing"),Math.max(0,160-(performance.now()-t0)));};
  ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,up,{passive:true,capture:true}));}
 {let relay=false;document.addEventListener("click",e=>{if(relay||e.detail===0&&!e.isTrusted)return;const b=e.target.closest(".op,.mobbtn,[data-sev],[data-csub],[data-sub],a[target=_blank],a[href^=\"tel:\"],a[href^=\"sms:\"],a[href^=\"mailto:\"],a[download],[data-print],[data-shfile]");if(!b||b.disabled||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   e.stopImmediatePropagation();e.preventDefault();if(b._pgo)return;b._pgo=1;b.classList.add("pressing");
-  setTimeout(()=>{b._pgo=0;b.classList.remove("pressing");relay=true;try{b.click();}finally{relay=false;}},140);},true);}
+  setTimeout(()=>{b._pgo=0;b.classList.remove("pressing");relay=true;try{b.click();}finally{relay=false;}},90);},true);}
 const SEVT=["cure","postcure","commu"];
 /* Sevrage : cure, post-cure ou communauté ; les communautés sont ensuite classées par type */
 function openSevrage(){const cnt=t=>D.filter(d=>d.t.includes(t)).length;
@@ -5649,7 +5646,7 @@ function realInit(){
   REAL.map=LF.map(el,{zoomControl:false,attributionControl:true,minZoom:6,maxZoom:18,zoomSnap:0.5,tap:true}).setView([43.296,5.381],12);
   REAL.map.attributionControl.setPrefix(false);
   REAL.layer=LF.layerGroup().addTo(REAL.map);
-  REAL.map.on("click",()=>closeBubble());REAL.map.on("zoomend",()=>{realZoomCls();realPins();});
+  REAL.map.on("click",()=>closeBubble());REAL.map.on("zoomend",()=>{realZoomCls();realPins();});REAL.map.on("moveend",()=>{if(REAL.map.getZoom()>=14.5)realZoomCls();});
   /* métro (trait plein) et tram (pointillés) aux couleurs RTM, sous les lieux */
   REAL.lines=LF.layerGroup().addTo(REAL.map);
   /* noms de stations sous les numéros des lieux */
@@ -5671,15 +5668,24 @@ function realTiles(){
   REAL.lines.clearLayers();
   ["T1","T2","T3"].forEach(r=>LF.polyline(LPTS(r),{color:cssVar("--"+r.toLowerCase()),weight:4,dashArray:"7 6",opacity:.55,interactive:false}).addTo(REAL.lines));
   ["M1","M2"].forEach(r=>LF.polyline(LPTS(r),{color:cssVar("--"+r.toLowerCase()),weight:5,opacity:.45,interactive:false}).addTo(REAL.lines));
-  /* 28/11 : stations en points ; leur nom apparaît quand on zoome (voir realZoomCls) */
-  const seen=[];
+  /* 28/11 : stations en points ; leur nom apparaît quand on zoome.
+     29/11 : allégé — points dessinés sur un seul canevas, noms créés seulement pour les stations à l'écran au bon zoom */
+  if(REAL.dots)REAL.map.removeLayer(REAL.dots);if(REAL.labels)REAL.map.removeLayer(REAL.labels);
+  const seen=[];REAL.stops=[];
   ["M1","M2","T1","T2","T3"].forEach(r=>{const metro=r[0]==="M",col=cssVar("--"+r.toLowerCase());
-    LINES[r].forEach(([nm,la,lo])=>{if(seen.some(([n2,a,b])=>(n2===nm&&Math.abs(a-la)<.003&&Math.abs(b-lo)<.003)||(Math.abs(a-la)<.0004&&Math.abs(b-lo)<.0004)))return;seen.push([nm,la,lo]);
-      LF.circleMarker([la,lo],{radius:metro?4.5:3.5,stroke:false,fillColor:col,fillOpacity:metro?.95:.85,interactive:false,className:"lstopdot"})
-        .bindTooltip(nm,{permanent:true,direction:"right",offset:[5,0],className:"lstop"+(metro?" lstop-m":""),interactive:false,pane:"stopnames"}).addTo(REAL.lines);});});
+    LINES[r].forEach(([nm,la,lo])=>{if(seen.some(([n2,a,b])=>(n2===nm&&Math.abs(a-la)<.003&&Math.abs(b-lo)<.003)||(Math.abs(a-la)<.0004&&Math.abs(b-lo)<.0004)))return;seen.push([nm,la,lo]);REAL.stops.push({nm,la,lo,metro,col});});});
+  if(!REAL.cv)REAL.cv=LF.canvas({padding:.2});
+  REAL.dots=LF.layerGroup(REAL.stops.map(st=>LF.circleMarker([st.la,st.lo],{radius:st.metro?4.5:3.5,stroke:false,fillColor:st.col,fillOpacity:st.metro?.95:.85,interactive:false,renderer:REAL.cv})));
+  REAL.labels=LF.layerGroup();
   realZoomCls();
 }
-function realZoomCls(){if(!REAL.map)return;const z=REAL.map.getZoom(),el=document.getElementById("lmap");el.classList.toggle("zst",z>=16);el.classList.toggle("zst-m",z>=14.5);el.classList.toggle("zdot",z>=12);}
+function realZoomCls(){if(!REAL.map||!REAL.dots)return;const m=REAL.map,z=m.getZoom();
+  if(z>=12){if(!m.hasLayer(REAL.dots))REAL.dots.addTo(m);}else if(m.hasLayer(REAL.dots))m.removeLayer(REAL.dots);
+  REAL.labels.clearLayers();
+  if(z>=14.5){const b=m.getBounds().pad(.1);
+    REAL.stops.forEach(st=>{if((st.metro||z>=16)&&b.contains([st.la,st.lo]))REAL.labels.addLayer(LF.marker([st.la,st.lo],{interactive:false,keyboard:false,pane:"stopnames",icon:LF.divIcon({className:"",html:`<span class="lstop${st.metro?" lstop-m":""}">${esc(st.nm)}</span>`,iconSize:null,iconAnchor:[-6,8]})}));});
+    if(!m.hasLayer(REAL.labels))REAL.labels.addTo(m);}
+  else if(m.hasLayer(REAL.labels))m.removeLayer(REAL.labels);}
 function realDraw(items){
   document.getElementById("map").setAttribute("hidden","");const el=document.getElementById("lmap");el.hidden=false;document.querySelector(".mapbox").classList.add("real");
   REAL.map.invalidateSize();realTiles();
@@ -6037,9 +6043,11 @@ function openFiche(id){document.documentElement.classList.remove("nofx");if(leav
   if(!fEl.hidden&&fEl.dataset.id===id)return;
   /* 29/11 (v2) : la carte touchée s'agrandit jusqu'à devenir la fiche — fenêtre qui s'ouvre (clip-path), sans capture d'écran :
      les « View Transitions » faisaient un flash blanc dans la visionneuse de l'appli Claude */
-  const src=fEl.hidden&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&fEl.animate?visCard(id):null;
-  if(src){const r=src.getBoundingClientRect(),t1=src.querySelector("h3");const r1=t1&&t1.getBoundingClientRect(),fs1=t1&&parseFloat(getComputedStyle(t1).fontSize);
-    openFicheNow(d);fEl.classList.add("vt");morphFiche(r,r1,fs1,false);return;}
+  /* même ouverture partout : depuis la carte de résultat, la bulle du plan, ou à défaut une carte fictive au milieu de l'écran */
+  if(fEl.hidden&&fEl.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+    const bub=document.getElementById("bubble"),src=visCard(id)||(bub&&!bub.hidden&&bub.getBoundingClientRect().height?bub:null);
+    const lb=window.LASTBUB&&performance.now()-LASTBUB.t<2000?LASTBUB.r:null;const r=src?src.getBoundingClientRect():lb||{top:innerHeight*.38,left:16,right:innerWidth-16,height:150};
+    openFicheNow(d);fEl.classList.add("vt");morphFiche(r,null,0,false);return;}
   openFicheNow(d);}
 function openFicheNow(d){const id=d.id;VT.tok=(VT.tok||0)+1;
   if(typeof track==="function")track("fiche",id);
@@ -6084,14 +6092,11 @@ function morphFiche(r,r1,fs1,closing,done){
 function clipOf(r){const W=innerWidth,H=innerHeight;return `inset(${Math.max(0,r.top)}px ${Math.max(0,W-r.right)}px ${Math.max(0,H-r.bottom)}px ${Math.max(0,r.left)}px round 16px)`;}
 function visCard(id){const c=document.querySelector('.view:not([hidden]) .card[data-id="'+id+'"]');if(!c)return null;const r=c.getBoundingClientRect();return r.bottom>40&&r.top<innerHeight-40?c:null;}
 function hideFiche(){if(fEl.hidden||leaveT)return;
-  /* 29/11 (v2) : au retour, la fiche se referme vers sa carte si elle est à l'écran */
+  /* 29/11 (v3) : « Retour » ferme la fiche de la même façon partout : elle descend et s'efface */
   if(NAVD==="back"&&fEl.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const id=fEl.dataset.id;
-    document.body.classList.remove("locked");const dst=visCard(id);
-    if(dst){const r=dst.getBoundingClientRect(),t1=dst.querySelector("h3");const r1=t1&&t1.getBoundingClientRect(),fs1=t1&&parseFloat(getComputedStyle(t1).fontSize);
-      /* 29/11 : « Retour » ferme simplement la fiche : elle descend et s'efface, sans remonter en haut ni rejouer l'ouverture */
-      fEl.classList.add("vt");try{fEl.animate([{transform:"translateY(0px)",opacity:1},{transform:"translateY(48px)",opacity:0}],{duration:220,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});}catch(e){}
-      leaveT=setTimeout(()=>{hideNow();pulsePin(id);},220);return;}
-    else document.body.classList.add("locked");}
+    document.body.classList.remove("locked");fEl.classList.add("vt");
+    try{fEl.animate([{transform:"translateY(0px)",opacity:1},{transform:"translateY(48px)",opacity:0}],{duration:220,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});}catch(e){}
+    leaveT=setTimeout(()=>{hideNow();pulsePin(id);},220);return;}
   if(NAVD==="back"&&!matchMedia("(prefers-reduced-motion:reduce)").matches){fEl.classList.remove("vt");fEl.classList.add("leaving");document.body.classList.remove("locked");leaveT=setTimeout(hideNow,200);}
   else hideNow();}
 const closeFiche=()=>back();

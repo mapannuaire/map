@@ -356,8 +356,19 @@ html.nofx *,html.nofx *::before,html.nofx *::after{animation:none!important}
 .bubble{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);display:grid;gap:var(--sp-2);max-height:70%;overflow:auto}
 .mmhome{position:absolute;left:10px;bottom:10px;z-index:800;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 12px 8px 10px;background:var(--surface);color:var(--fg);font:600 var(--fs-sm)/1 var(--body);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 .mmhome svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.mmhome .ar{display:none;transform-origin:12px 12px;transform:rotate(var(--ang,0rad))}
-.mmhome.out .ar{display:inline}.mmhome.out .tg{display:none}
+.mmhome{transition:opacity .2s,transform .2s}.mmhome:active{transform:scale(.96)}
+/* 29/11 : pastille de bord (façon jeu vidéo) qui pointe vers le lieu quand il sort de la mini-carte */
+.mmpst{position:absolute;left:0;top:0;z-index:801;width:0;height:0;pointer-events:none;transition:opacity .18s}
+.mmpst[hidden]{display:block;opacity:0}.mmpst[hidden] .b{pointer-events:none}
+.mmpst .b{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer;pointer-events:auto;display:grid;place-items:center;
+ background:linear-gradient(135deg,var(--brand-sea,#1e6fb8),var(--brand-violet,#4b2c5e) 60%,var(--brand-prune,#8a3c70));box-shadow:0 0 0 2px #fff,0 3px 10px rgba(0,0,0,.35);transition:transform .15s}
+.mmpst .b:active{transform:scale(.92)}
+.mmpst .b svg{width:18px;height:18px;fill:#fff}
+.mmpst .tp{position:absolute;left:-7px;top:-7px;width:14px;height:14px;transform-origin:7px 7px}
+.mmpst .tp i{position:absolute;left:20px;top:1px;width:0;height:0;border-left:9px solid var(--brand-violet,#4b2c5e);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.mmpst .km{position:absolute;left:-30px;width:60px;top:21px;text-align:center;font:700 12px/1 var(--body);color:#17558c;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;font-variant-numeric:tabular-nums}
+.mmpst.up .km{top:-33px}
+.mm-dark .mmpst .km,.dark .mmpst .km{color:#e8f0f8;text-shadow:0 0 3px #0b1d2e,0 0 3px #0b1d2e,0 0 3px #0b1d2e}
 /* 29/11 : boutons « Donner la fiche » : le bouton se remplit de gauche à droite (bleu mer → violet → prune) ;
    pour le PDF et l'image, le remplissage sert de barre d'avancement.
    From Uiverse.io by xueyuantan - https://uiverse.io/xueyuantan/rotten-pig-19
@@ -5812,13 +5823,27 @@ function miniReal(d){
   /* 29/11 : bouton pour retrouver le lieu après avoir déplacé la carte ; la flèche indique où il se trouve s'il est sorti de l'écran */
   const home=()=>{if(pts.length>1)m.fitBounds(pts,{paddingTopLeft:[30,30],paddingBottomRight:[60,56],maxZoom:16,animate:true});else m.setView(g,15,{animate:true});};
   const hb=document.createElement("button");hb.type="button";hb.className="mmhome";hb.hidden=true;
-  hb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ar" d="M5 12h12M13 7l5 5-5 5"/><circle class="tg" cx="12" cy="12" r="3"/><path class="tg" d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Revenir au lieu</span>';
+  hb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Revenir au lieu</span>';
   hb.addEventListener("click",e=>{e.stopPropagation();home();});box.appendChild(hb);box._m=m;
+  const ps=document.createElement("div");ps.className="mmpst";ps.hidden=true;
+  ps.innerHTML='<span class="tp"><i></i></span><button type="button" class="b" aria-label="Revenir au lieu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></button><span class="km"></span>';
+  ["pointerdown","mousedown","touchstart","dblclick"].forEach(ev=>ps.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+  ps.querySelector(".b").addEventListener("click",e=>{e.stopPropagation();home();});box.appendChild(ps);
+  const tp=ps.querySelector(".tp"),km=ps.querySelector(".km");
   let ref=null;setTimeout(()=>{if(m._mapPane)ref={c:m.getCenter(),z:m.getZoom()};},700);
-  m.on("moveend zoomend",()=>{if(!ref||!m._mapPane)return;
-    const moved=m.getZoom()!==ref.z||m.latLngToContainerPoint(ref.c).distanceTo(m.getSize().divideBy(2))>40;
-    const inView=m.getBounds().pad(-.06).contains(g);hb.hidden=!moved&&inView;hb.classList.toggle("out",!inView);
-    if(!inView){const p=m.latLngToContainerPoint(g),c=m.getSize().divideBy(2);hb.style.setProperty("--ang",Math.atan2(p.y-c.y,p.x-c.x)+"rad");}});
+  const track=()=>{if(!ref||!m._mapPane)return;
+    const sz=m.getSize(),c=sz.divideBy(2),p=m.latLngToContainerPoint(g),mg=26;
+    const inView=p.x>mg&&p.x<sz.x-mg&&p.y>mg&&p.y<sz.y-mg;
+    const moved=m.getZoom()!==ref.z||m.latLngToContainerPoint(ref.c).distanceTo(c)>40;
+    hb.hidden=!(moved&&inView);ps.hidden=inView;if(inView)return;
+    /* on suit la droite centre → lieu jusqu'au cadre (à droite, on laisse la place aux boutons + / −) */
+    const dx=p.x-c.x,dy=p.y-c.y,L=30,T=30,R=sz.x-58,B=sz.y-64;let k=Infinity;
+    if(dx>0)k=Math.min(k,(R-c.x)/dx);if(dx<0)k=Math.min(k,(L-c.x)/dx);
+    if(dy>0)k=Math.min(k,(B-c.y)/dy);if(dy<0)k=Math.min(k,(T-c.y)/dy);
+    const ex=c.x+dx*k,ey=c.y+dy*k;
+    ps.style.transform=`translate(${ex}px,${ey}px)`;tp.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;ps.classList.toggle("up",ey>sz.y/2);
+    const dm=m.distance(m.getCenter(),g);km.textContent=dm<1000?Math.round(dm/10)*10+" m":(dm/1000).toFixed(1).replace(".",",")+" km";};
+  m.on("move zoom moveend zoomend resize",track);
 }
 REAL.on=realInit();
 window.addEventListener("offline",realFallback);

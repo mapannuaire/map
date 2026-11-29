@@ -6403,7 +6403,10 @@ function openHospSect(){
   subEl.dataset.k="hospit";subEl.dataset.mode="sect";subEl.hidden=false;
 }
 const arrName=v=>(ARR_PSY.find(x=>x[0]===v)||[])[1]||v;
-subEl.addEventListener("click",e=>{if(e.target===subEl||e.target.closest("[data-closesub]")){subEl.hidden=true;return;}
+/* 29/11 : le bouton retour du téléphone referme le menu des sous-catégories au lieu de quitter l'appli */
+new MutationObserver(()=>{if(!subEl.hidden&&!(history.state&&history.state.sub))history.pushState(Object.assign({},history.state,{sub:1}),"",location.href);}).observe(subEl,{attributes:true,attributeFilter:["hidden"]});
+function closeSubUI(){subEl.hidden=true;if(history.state&&history.state.sub){skipPop++;history.back();}}
+subEl.addEventListener("click",e=>{if(e.target===subEl||e.target.closest("[data-closesub]")){closeSubUI();return;}
   const hs=e.target.closest("[data-hs]");if(hs){subEl.hidden=true;onlyType("hospit","hospit",hs.dataset.hs,hs.dataset.hl);return;}
   const ar=e.target.closest("[data-arr]");if(ar){const v=ar.dataset.arr,m=ARR_SECT[v],nm=/^\d/.test(v)?arrName(v)+" arrondissement":arrName(v);
     if(typeof m==="string"){subEl.hidden=true;onlyType("hospit","hospit",m,nm);return;}
@@ -6415,7 +6418,7 @@ subEl.addEventListener("click",e=>{if(e.target===subEl||e.target.closest("[data-
   const sv=e.target.closest("[data-sev]");if(sv){if(sv.dataset.sev==="commu"){openCommu();return;}pressGo(sv,()=>{subEl.hidden=true;S.types=[sv.dataset.sev];S.csub="";paintQ1();goQ2();});return;}
   const cs=e.target.closest("[data-csub]");if(cs){pressGo(cs,()=>{subEl.hidden=true;S.types=["commu"];S.csub=cs.dataset.csub;paintQ1();goQ2();});return;}
   const b=e.target.closest("[data-sub]");if(b){if(subEl.dataset.k==="hospit"&&b.dataset.sub==="hospit"){openHospSect();return;}subEl.hidden=true;onlyType(subEl.dataset.k,b.dataset.sub);}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!subEl.hidden)subEl.hidden=true;});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!subEl.hidden)closeSubUI();});
 /* Panneaux (role=dialog) : le focus entre dans le panneau à l'ouverture, y reste (Tab / Maj+Tab),
    et revient à l'élément d'origine à la fermeture. La fiche suit la même règle pour Tab. */
 const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]):not([hidden]),summary,[tabindex]:not([tabindex="-1"])';
@@ -6572,6 +6575,8 @@ function back(){navDir("back");
 }
 window.addEventListener("popstate",e=>{
   if(skipPop>0){skipPop--;return;}
+  if(!subEl.hidden){subEl.hidden=true;return;}
+  if(e.state&&e.state.sub){setTimeout(()=>{skipPop++;history.back();},0);}
   const i=e.state&&e.state.i;navDir(i&&i>stack.length?"fwd":"back");
   if(i&&i<stack.length){stack.length=i;display(stack[i-1]);}
   else if(i&&i>stack.length&&e.state.e){stack.push(e.state.e);display(e.state.e);}

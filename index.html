@@ -517,6 +517,7 @@ html.nofx *,html.nofx *::before,html.nofx *::after{animation:none!important}
 .note{font-size:var(--fs-sm);color:var(--muted)}
 .mailbox .mailrow{display:grid;gap:var(--sp-2);border-top:1px solid var(--line);padding-top:var(--sp-3)}
 .mailbox .mlabel{font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
+.shnote{margin:0 0 var(--sp-2);font-size:var(--fs-sm)}
 .mailbox details.more{border-top:1px solid var(--line);padding-top:var(--sp-2)}
 .mailbox details.more>.shgrid{margin:var(--sp-2) 0}
 .mailbox details.more>summary{border:0;background:none;padding:var(--sp-2) 0;min-height:44px}
@@ -1956,7 +1957,7 @@ h1,h2,h3{text-wrap:balance}
 <div class="isheet-scrim" id="sharesheet" hidden>
   <div class="isheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
     <div class="grab"></div>
-    <h2 id="sh-title">Partager la fiche</h2>
+    <h2 id="sh-title">Envoyer la fiche</h2>
     <pre class="shpre" id="sh-preview" tabindex="0" aria-label="Aperçu du message"></pre>
     <div class="shgrid">
       <a class="btn primary" id="sh-sms" href="#">SMS</a>
@@ -1966,6 +1967,7 @@ h1,h2,h3{text-wrap:balance}
       <button type="button" class="btn" data-shfile="pdf">Fiche en PDF</button>
       <button type="button" class="btn" data-shfile="jpg">Fiche en image</button>
     </div>
+    <p class="note shnote">PDF ou image : la fiche avec la carte, à joindre à un message.</p>
     <button type="button" class="btn" data-closeshare style="width:100%">Fermer</button>
   </div>
 </div>
@@ -6104,13 +6106,10 @@ function fiche(d){
             <option value="pro">l'équipe de soins (fiche complète)</option>
             <optgroup label="la personne, en :"><option value="fr">français</option><option value="en">anglais</option><option value="ar">arabe</option><option value="ary">darija (lettres arabes)</option><option value="ary-lat">darija (lettres latines)</option><option value="es">espagnol</option><option value="it">italien</option><option value="ka">géorgien</option></optgroup>
           </select></label>
-          <div class="shgrid"><button type="button" class="btn primary" data-print>${ico("print")}Imprimer</button><button type="button" class="btn primary" data-share>${ico("share")}Message</button></div>
+          <div class="shgrid"><button type="button" class="btn primary" data-print>${ico("print")}Imprimer</button><button type="button" class="btn primary" data-share>${ico("share")}Envoyer</button></div>
           <div class="mailrow"><label class="mlabel" for="to-${d.id}">Par e-mail</label>
           <input id="to-${d.id}" type="email" value="${esc(def)}" placeholder="adresse@exemple.fr" autocomplete="email">
           <div class="shgrid"><a class="btn" id="send-${d.id}" href="#">${ico("mail")}Envoyer le texte</a>${EMBED?`<a class="btn" id="gsend-${d.id}" href="#" target="_blank" rel="noopener">Gmail</a>`:""}</div></div>
-          <details class="hdet more"><summary><span class="hsum">Autres formats</span><span class="chev" aria-hidden="true">▾</span></summary>
-          <div class="shgrid"><button type="button" class="btn" data-file="pdf">${ico("doc")}Fiche en PDF</button><button type="button" class="btn" data-file="jpg">${ico("photo")}Fiche en image</button><button class="btn" type="button" data-copytext="body-${d.id}">Copier le texte</button></div>
-          <span class="note">PDF ou image : la fiche avec la carte, à joindre à un message. Le texte contient les liens, pas les fichiers.</span></details>
           <textarea id="body-${d.id}" hidden aria-hidden="true">${esc(mailText(d))}</textarea>
         </div>
       </section>
@@ -6226,7 +6225,7 @@ shEl.addEventListener("click",e=>{
   if(e.target.closest("#sh-native")){navigator.share({text:shText}).then(()=>{closeShare();okToast("Fiche partagée");},()=>{});return;}
   const c=e.target.closest("#sh-copy");if(c)return copy(shText,c);
   if(e.target.closest("#sh-sms,#sh-wa")){okToast(e.target.closest("#sh-sms")?"Message prêt dans SMS":"Message prêt dans WhatsApp");if(typeof track==="function")track("partage",e.target.closest("#sh-sms")?"sms":"whatsapp");setTimeout(closeShare,300);}
-  const sf=e.target.closest("[data-shfile]");if(sf){const d=D.find(x=>x.id===fEl.dataset.id);if(d)sendFiche(d,sf.dataset.shfile,sf);}
+  const sf=e.target.closest("[data-shfile]");if(sf){const d=D.find(x=>x.id===fEl.dataset.id),ml=d&&document.getElementById("mlang-"+d.id);MLANG=ml?ml.value:"pro";if(d)sendFiche(d,sf.dataset.shfile,sf);}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!shEl.hidden)closeShare();});
 /* Liens tel:, sms:, mailto: : dans un affichage intégré (iframe), on les ouvre via une nouvelle fenêtre,

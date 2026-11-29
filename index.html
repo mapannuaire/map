@@ -354,6 +354,20 @@ html.nofx *,html.nofx *::before,html.nofx *::after{animation:none!important}
 .pin text{font-weight:700;font-family:var(--body);fill:var(--pin-text);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .pin.sel circle.dot{stroke:var(--fg)}
 .bubble{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);display:grid;gap:var(--sp-2);max-height:70%;overflow:auto}
+.mmhome{position:absolute;left:10px;bottom:10px;z-index:800;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 12px 8px 10px;background:var(--surface);color:var(--fg);font:600 var(--fs-sm)/1 var(--body);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+.mmhome svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mmhome .ar{display:none;transform-origin:12px 12px;transform:rotate(var(--ang,0rad))}
+.mmhome.out .ar{display:inline}.mmhome.out .tg{display:none}
+.bubble.rad{left:0;right:auto;bottom:auto;width:0;height:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;max-height:none;display:block;z-index:30}
+.bubble.rad .rlab{position:absolute;transform:translate(-50%,-100%) translateY(6px);width:max-content;max-width:240px;background:var(--surface);color:var(--fg);font:600 var(--fs-sm)/1.3 var(--body);padding:8px 12px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.22);text-align:center;opacity:0;transition:opacity .2s var(--ease),transform .25s cubic-bezier(.2,0,0,1);pointer-events:none}
+.bubble.rad.open .rlab{opacity:1;transform:translate(-50%,-100%)}
+.bubble.rad .rit{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;align-content:center;color:#fff;font:600 11px/1.1 var(--body);text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);opacity:0;transform:rotate(0deg) translateX(0) rotate(0deg) scale(.3);transition:transform .38s cubic-bezier(.2,0,0,1),opacity .25s var(--ease);transition-delay:calc(.05s * var(--i));pointer-events:none;cursor:pointer}
+.bubble.rad.open .rit{opacity:1;transform:rotate(var(--a)) translateX(62px) rotate(calc(-1 * var(--a))) scale(1);pointer-events:auto}
+.bubble.rad.open .rit.pressing,.bubble.rad.open .rit:active{transform:rotate(var(--a)) translateX(62px) rotate(calc(-1 * var(--a))) scale(.92)}
+.bubble.rad .rit svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bubble.rad .rfiche{background:var(--c,var(--accent))}
+.bubble.rad .rggl{background:var(--accent)}
+@media (prefers-reduced-motion:reduce){.bubble.rad .rit,.bubble.rad .rlab{transition:none}}
 .bubble .bh{display:flex;justify-content:space-between;gap:var(--sp-2);align-items:start}
 .bubble b{font:600 var(--fs-md)/1.25 var(--display)}
 .bubble .meta{font-size:var(--fs-sm);color:var(--muted)}
@@ -5442,7 +5456,7 @@ optsEl.addEventListener("click",e=>{const b=e.target.closest(".op");if(!b)return
 function pressGo(b,fn){fn();}
 /* 29/11 : chaque bouton s'enfonce, même sur un appui très bref (la classe reste au moins 160 ms) */
 {const SEL='button,a[href],summary,[role=button],label.ftog,.seg label,select';let pd=null,t0=0;
- document.addEventListener("pointerdown",e=>{const bb=e.target.closest("#bubble");if(bb)window.LASTBUB={r:bb.getBoundingClientRect(),t:performance.now()};const b=e.target.closest(SEL);if(!b||b.disabled||b.closest(".leaflet-container"))return;pd=b;t0=performance.now();b.classList.add("pressing");},{passive:true,capture:true});
+ document.addEventListener("pointerdown",e=>{const bb=e.target.closest("#bubble");if(bb)window.LASTBUB={r:(e.target.closest(".rit")||bb).getBoundingClientRect(),t:performance.now()};const b=e.target.closest(SEL);if(!b||b.disabled||b.closest(".leaflet-container"))return;pd=b;t0=performance.now();b.classList.add("pressing");},{passive:true,capture:true});
  const up=()=>{const b=pd;if(!b)return;pd=null;setTimeout(()=>b.classList.remove("pressing"),Math.max(0,160-(performance.now()-t0)));};
  ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,up,{passive:true,capture:true}));}
 {let relay=false;document.addEventListener("click",e=>{if(relay||e.detail===0&&!e.isTrusted)return;const b=e.target.closest(".op,.mobbtn,[data-sev],[data-csub],[data-sub],a[target=_blank],a[href^=\"tel:\"],a[href^=\"sms:\"],a[href^=\"mailto:\"],a[download],[data-print],[data-shfile]");if(!b||b.disabled||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
@@ -5598,16 +5612,38 @@ function zoom(f,px,py){zoomVB(f,px,py);paintMap();}
 document.getElementById("zin").addEventListener("click",()=>REAL.on?REAL.map.zoomIn():zoom(1/1.5));
 document.getElementById("zout").addEventListener("click",()=>REAL.on?REAL.map.zoomOut():zoom(1.5));
 document.getElementById("zfit").addEventListener("click",()=>drawMap(cur));
+/* 29/11 : touche d'un numéro → nom complet au-dessus + deux cercles « Fiche » et « Google » autour du numéro
+   (menu circulaire inspiré de « grumpy-squid-37 » — From Uiverse.io by 20essentials, MIT License, Copyright (c) 20essentials (Dominic)) */
+const RICO={fiche:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  ggl:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'};
+function pinEl(id){return document.querySelector('#lmap .lpin[data-id="'+id+'"]')||document.querySelector('#map [data-id="'+id+'"]');}
 function bubblePin(id){
   const d=D.find(x=>x.id===id);selId=id;offSel=null;
-  const b=document.getElementById("bubble");
+  const b=document.getElementById("bubble");b.classList.remove("rad");b.style.left=b.style.top="";
+  markSel();const pe=pinEl(id),host=b.offsetParent||b.parentElement;
+  if(pe&&host){const hr=host.getBoundingClientRect(),pr=pe.getBoundingClientRect();
+    if(pr.width&&pr.top>=hr.top-4&&pr.bottom<=hr.bottom+4&&pr.left>=hr.left-4&&pr.right<=hr.right+4){
+    const x=pr.left+pr.width/2-hr.left,y=pr.top+pr.height/2-hr.top,H=host.clientHeight,W0=host.clientWidth;
+    /* sur le vrai plan, on décale d'abord la carte pour laisser la place au nom et aux cercles */
+    if(REAL.on&&REAL.map&&pe.closest("#lmap")&&!REAL.selfMove){const ty=H>=320?Math.min(Math.max(165,H*.62),H-40):H/2+18,tx=Math.min(Math.max(x,80),W0-80),dx=x-tx,dy=y-ty;
+      if(Math.abs(dx)>6||Math.abs(dy)>6){REAL.selfMove=1;b.hidden=true;REAL.map.once("moveend",()=>{setTimeout(()=>{REAL.selfMove=0;bubblePin(id);},0);});REAL.map.panBy([dx,dy],{animate:true,duration:.25});return;}}
+    const col=`var(--t-${kindOf[id]})`,lay=y>=150?"up":H-y>=150?"down":"side";
+    const ang=lay==="up"?[-125,-55]:lay==="down"?[55,125]:[180,0];
+    b.classList.add("rad");b.style.left=x+"px";b.style.top=y+"px";b.style.setProperty("--c",col);
+    b.innerHTML=`<div class="rlab" role="status">${esc(d.n)}</div>
+      <button type="button" class="rit rfiche" data-open="${id}" style="--i:0;--a:${ang[0]}deg">${RICO.fiche}<span>Fiche</span></button>
+      <a class="rit rggl" href="${mapUrl(d)}" target="_blank" rel="noopener" style="--i:1;--a:${ang[1]}deg" aria-label="Google Maps : ${esc(d.n)}">${RICO.ggl}<span>Google</span></a>`;
+    b.hidden=false;const lab=b.querySelector(".rlab"),W=host.clientWidth,w=lab.offsetWidth;
+    const cx=Math.min(Math.max(x,w/2+8),W-w/2-8);lab.style.left=(cx-x)+"px";lab.style.top=(lay==="up"?-96:lay==="down"?130:(y>=70?-30:96))+"px";
+    void b.offsetWidth;b.classList.add("open");return;}}
+  b.classList.remove("open");
   b.innerHTML=`<div class="bh"><div style="display:grid;gap:4px"><div style="display:flex;gap:8px;align-items:center"><span class="num" style="--c:var(--t-${kindOf[id]})">${numOf[id]}</span><b>${esc(d.n)}</b></div></div><button class="x" type="button" data-closebubble aria-label="Fermer">×</button></div>
   <div class="row"><button class="btn primary" type="button" data-open="${id}">Voir la fiche</button><a class="btn" href="${mapUrl(d)}" target="_blank" rel="noopener">${ico("pin")}Google Maps</a></div>`;
   b.hidden=false;markSel();
 }
 function bubbleEdge(c){
   const arr=document.getElementById("map")._outside[c]||[];selId=null;offSel=c;markSel();
-  const b=document.getElementById("bubble");
+  const b=document.getElementById("bubble");b.classList.remove("rad","open");b.style.left=b.style.top="";
   b.innerHTML=`<div class="bh"><b>${esc(c)} · ${arr.length} lieu${arr.length>1?"x":""}</b><button class="x" type="button" data-closebubble aria-label="Fermer">×</button></div>
   <div class="blist">${arr.map(d=>`<button type="button" data-open="${d.id}"><span style="display:flex;gap:8px;align-items:center"><span class="num" style="--c:var(--t-${kindOf[d.id]})">${numOf[d.id]}</span>${esc(d.n)}</span><small>${esc(d.o)}</small></button>`).join("")}</div>`;
   b.hidden=false;
@@ -5621,7 +5657,7 @@ function markSel(){
   document.querySelectorAll("#out .card").forEach(c=>c.classList.toggle("sel",c.dataset.id===selId));
 }
 const mapEl=document.getElementById("map");
-const closeBubble=()=>{document.getElementById("bubble").hidden=true;selId=null;offSel=null;markSel();};
+const closeBubble=()=>{const b=document.getElementById("bubble");b.hidden=true;b.classList.remove("open");selId=null;offSel=null;markSel();};
 mapEl.addEventListener("click",e=>{const p=e.target.closest(".pin");if(p)return bubblePin(p.dataset.id);closeBubble();});
 mapEl.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const p=e.target.closest(".pin");if(!p)return;e.preventDefault();bubblePin(p.dataset.id);});
 document.getElementById("offmap").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;if(offSel===b.dataset.c)return closeBubble();bubbleEdge(b.dataset.c);});
@@ -5646,7 +5682,7 @@ function realInit(){
   REAL.map=LF.map(el,{zoomControl:false,attributionControl:true,minZoom:6,maxZoom:18,zoomSnap:0.5,tap:true}).setView([43.296,5.381],12);
   REAL.map.attributionControl.setPrefix(false);
   REAL.layer=LF.layerGroup().addTo(REAL.map);
-  REAL.map.on("click",()=>closeBubble());REAL.map.on("zoomend",()=>{realZoomCls();realPins();});REAL.map.on("moveend",()=>{if(REAL.map.getZoom()>=14.5)realZoomCls();});
+  REAL.map.on("click",()=>closeBubble());REAL.map.on("zoomend",()=>{realZoomCls();realPins();});REAL.map.on("moveend",()=>{if(REAL.map.getZoom()>=14.5)realZoomCls();});REAL.map.on("movestart zoomstart",()=>{const b=document.getElementById("bubble");if(b.classList.contains("rad")&&!b.hidden&&!REAL.selfMove)closeBubble();});
   /* métro (trait plein) et tram (pointillés) aux couleurs RTM, sous les lieux */
   REAL.lines=LF.layerGroup().addTo(REAL.map);
   /* noms de stations sous les numéros des lieux */
@@ -5752,6 +5788,16 @@ function miniReal(d){
   LF.marker(g,{interactive:false,keyboard:false,icon:LF.divIcon({className:"",html:`<span class="lpin mm" style="--c:var(--t-${kindOf[d.id]||d.t[0]})"></span>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
   /* recalcule la taille une fois la fiche posée (aussi après l'animation carte → fiche) */
   const fix=()=>{if(box.isConnected&&m._mapPane)try{m.invalidateSize();}catch(e){}};setTimeout(fix,60);setTimeout(fix,520);
+  /* 29/11 : bouton pour retrouver le lieu après avoir déplacé la carte ; la flèche indique où il se trouve s'il est sorti de l'écran */
+  const home=()=>{if(pts.length>1)m.fitBounds(pts,{paddingTopLeft:[30,30],paddingBottomRight:[60,56],maxZoom:16,animate:true});else m.setView(g,15,{animate:true});};
+  const hb=document.createElement("button");hb.type="button";hb.className="mmhome";hb.hidden=true;
+  hb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ar" d="M5 12h12M13 7l5 5-5 5"/><circle class="tg" cx="12" cy="12" r="3"/><path class="tg" d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Revenir au lieu</span>';
+  hb.addEventListener("click",e=>{e.stopPropagation();home();});box.appendChild(hb);box._m=m;
+  let ref=null;setTimeout(()=>{if(m._mapPane)ref={c:m.getCenter(),z:m.getZoom()};},700);
+  m.on("moveend zoomend",()=>{if(!ref||!m._mapPane)return;
+    const moved=m.getZoom()!==ref.z||m.latLngToContainerPoint(ref.c).distanceTo(m.getSize().divideBy(2))>40;
+    const inView=m.getBounds().pad(-.06).contains(g);hb.hidden=!moved&&inView;hb.classList.toggle("out",!inView);
+    if(!inView){const p=m.latLngToContainerPoint(g),c=m.getSize().divideBy(2);hb.style.setProperty("--ang",Math.atan2(p.y-c.y,p.x-c.x)+"rad");}});
 }
 REAL.on=realInit();
 window.addEventListener("offline",realFallback);

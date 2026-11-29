@@ -6038,7 +6038,7 @@ function openFiche(id){document.documentElement.classList.remove("nofx");if(leav
   const src=fEl.hidden&&!VT.busy&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches?visCard(id):null;
   if(src){VT.busy=1;src.style.viewTransitionName="map-fiche";
     const vt=document.startViewTransition(()=>{src.style.viewTransitionName="";fEl.classList.add("vt");openFicheNow(d);fEl.style.viewTransitionName="map-fiche";});
-    vt.finished.finally(()=>{fEl.style.viewTransitionName="";fEl.classList.remove("vt");VT.busy=0;});return;}
+    vt.finished.finally(()=>{fEl.style.viewTransitionName="";VT.busy=0;});return;}/* la classe vt reste jusqu'à la fermeture : sinon l'entrée de la fiche se rejoue après la transition */
   openFicheNow(d);}
 function openFicheNow(d){const id=d.id;VT.tok=(VT.tok||0)+1;
   if(typeof track==="function")track("fiche",id);
@@ -6065,7 +6065,7 @@ function foldSecs(){fEl.querySelectorAll("section.sec").forEach(sec=>{const h=se
   [...sec.childNodes].forEach(n=>dt.appendChild(n));sec.appendChild(dt);});}
 /* 28/11 : au retour, la fiche glisse vers la droite avant de disparaître */
 let leaveT=null;
-function hideNow(){clearTimeout(leaveT);leaveT=null;fEl.classList.remove("leaving");if(fEl.hidden)return;const wasId=fEl.dataset.id;setTimeout(()=>pulsePin(wasId),VT.busy?450:80);fEl.hidden=true;fEl.innerHTML="";fEl.dataset.id="";document.body.classList.remove("locked");if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
+function hideNow(){clearTimeout(leaveT);leaveT=null;fEl.classList.remove("leaving","vt");if(fEl.hidden)return;const wasId=fEl.dataset.id;setTimeout(()=>pulsePin(wasId),VT.busy?450:80);fEl.hidden=true;fEl.innerHTML="";fEl.dataset.id="";document.body.classList.remove("locked");if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
 /* 29/11 : en revenant d'une fiche, son numéro sur le plan pulse un instant */
 function pulsePin(id){if(!id||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const p=document.querySelector('#lmap .lpin[data-id="'+id+'"]')||[...document.querySelectorAll('#lmap .lclu')].find(x=>(x.dataset.ids||"").includes(" "+id+" "));if(!p)return;
   p.classList.remove("pulse");void p.getBoundingClientRect();p.classList.add("pulse");setTimeout(()=>p.classList.remove("pulse"),1400);}
@@ -6080,7 +6080,7 @@ function hideFiche(){if(fEl.hidden||leaveT)return;
       const tok=VT.tok;const vt=document.startViewTransition(()=>{fEl.style.viewTransitionName="";if(VT.tok===tok)hideNow();dst.style.viewTransitionName="map-fiche";});
       vt.finished.finally(()=>{dst.style.viewTransitionName="";VT.busy=0;});return;}
     else document.body.classList.add("locked");}
-  if(NAVD==="back"&&!matchMedia("(prefers-reduced-motion:reduce)").matches){fEl.classList.add("leaving");document.body.classList.remove("locked");leaveT=setTimeout(hideNow,200);}
+  if(NAVD==="back"&&!matchMedia("(prefers-reduced-motion:reduce)").matches){fEl.classList.remove("vt");fEl.classList.add("leaving");document.body.classList.remove("locked");leaveT=setTimeout(hideNow,200);}
   else hideNow();}
 const closeFiche=()=>back();
 fEl.addEventListener("click",e=>{

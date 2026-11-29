@@ -6088,8 +6088,9 @@ function hideFiche(){if(fEl.hidden||leaveT)return;
   if(NAVD==="back"&&fEl.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const id=fEl.dataset.id;
     document.body.classList.remove("locked");const dst=visCard(id);
     if(dst){const r=dst.getBoundingClientRect(),t1=dst.querySelector("h3");const r1=t1&&t1.getBoundingClientRect(),fs1=t1&&parseFloat(getComputedStyle(t1).fontSize);
-      fEl.scrollTop=0;fEl.classList.add("vt");morphFiche(r,r1,fs1,true);
-      leaveT=setTimeout(()=>{hideNow();pulsePin(id);},300);return;}
+      /* 29/11 : « Retour » ferme simplement la fiche : elle descend et s'efface, sans remonter en haut ni rejouer l'ouverture */
+      fEl.classList.add("vt");try{fEl.animate([{transform:"translateY(0px)",opacity:1},{transform:"translateY(48px)",opacity:0}],{duration:220,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});}catch(e){}
+      leaveT=setTimeout(()=>{hideNow();pulsePin(id);},220);return;}
     else document.body.classList.add("locked");}
   if(NAVD==="back"&&!matchMedia("(prefers-reduced-motion:reduce)").matches){fEl.classList.remove("vt");fEl.classList.add("leaving");document.body.classList.remove("locked");leaveT=setTimeout(hideNow,200);}
   else hideNow();}

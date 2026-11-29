@@ -5814,7 +5814,8 @@ function cardsSplit(list){
 }
 /* 29/11 : quand un filtre change, les cartes qui disparaissent s'effacent et les autres glissent à leur place (seulement celles à l'écran, pour rester léger) */
 function vtRender(){
-  if(!document.startViewTransition||VT.busy||matchMedia("(prefers-reduced-motion:reduce)").matches){render();return;}
+  /* v2 : sans View Transitions (flash blanc dans la visionneuse de l'appli Claude) : la liste se redessine et les cartes glissent */
+  render();return;
   const nm=id=>"c-"+id.replace(/[^A-Za-z0-9_-]/g,"_");
   const named=[...document.querySelectorAll("#out .card")].filter(c=>{const r=c.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;}).slice(0,14).map(c=>c.dataset.id);
   const tag=()=>named.forEach(id=>{const c=document.querySelector('#out .card[data-id="'+id+'"]');if(c)c.style.viewTransitionName=nm(id);});
@@ -6034,11 +6035,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-openfiche]
 function openFiche(id){document.documentElement.classList.remove("nofx");if(leaveT)hideNow();
   const d=D.find(x=>x.id===id);if(!d)return;
   if(!fEl.hidden&&fEl.dataset.id===id)return;
-  /* 29/11 : la carte touchée s'agrandit jusqu'à devenir la fiche */
-  const src=fEl.hidden&&!VT.busy&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches?visCard(id):null;
-  if(src){VT.busy=1;src.style.viewTransitionName="map-fiche";
-    const vt=document.startViewTransition(()=>{src.style.viewTransitionName="";fEl.classList.add("vt");openFicheNow(d);fEl.style.viewTransitionName="map-fiche";});
-    vt.finished.finally(()=>{fEl.style.viewTransitionName="";VT.busy=0;});return;}/* la classe vt reste jusqu'à la fermeture : sinon l'entrée de la fiche se rejoue après la transition */
+  /* 29/11 (v2) : la carte touchée s'agrandit jusqu'à devenir la fiche — fenêtre qui s'ouvre (clip-path), sans capture d'écran :
+     les « View Transitions » faisaient un flash blanc dans la visionneuse de l'appli Claude */
+  const src=fEl.hidden&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&fEl.animate?visCard(id):null;
+  if(src){const r=src.getBoundingClientRect();openFicheNow(d);fEl.classList.add("vt");
+    try{fEl.animate([{clipPath:clipOf(r),opacity:.85},{clipPath:"inset(0px 0px 0px 0px round 0px)",opacity:1}],{duration:380,easing:"cubic-bezier(.2,0,0,1)"});}catch(e){}
+    return;}
   openFicheNow(d);}
 function openFicheNow(d){const id=d.id;VT.tok=(VT.tok||0)+1;
   if(typeof track==="function")track("fiche",id);
@@ -6065,20 +6067,21 @@ function foldSecs(){fEl.querySelectorAll("section.sec").forEach(sec=>{const h=se
   [...sec.childNodes].forEach(n=>dt.appendChild(n));sec.appendChild(dt);});}
 /* 28/11 : au retour, la fiche glisse vers la droite avant de disparaître */
 let leaveT=null;
-function hideNow(){clearTimeout(leaveT);leaveT=null;fEl.classList.remove("leaving","vt");if(fEl.hidden)return;const wasId=fEl.dataset.id;setTimeout(()=>pulsePin(wasId),VT.busy?450:80);fEl.hidden=true;fEl.innerHTML="";fEl.dataset.id="";document.body.classList.remove("locked");if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
+function hideNow(){clearTimeout(leaveT);leaveT=null;if(fEl.getAnimations)fEl.getAnimations().forEach(a=>a.cancel());fEl.classList.remove("leaving","vt");if(fEl.hidden)return;const wasId=fEl.dataset.id;setTimeout(()=>pulsePin(wasId),VT.busy?450:80);fEl.hidden=true;fEl.innerHTML="";fEl.dataset.id="";document.body.classList.remove("locked");if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
 /* 29/11 : en revenant d'une fiche, son numéro sur le plan pulse un instant */
 function pulsePin(id){if(!id||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const p=document.querySelector('#lmap .lpin[data-id="'+id+'"]')||[...document.querySelectorAll('#lmap .lclu')].find(x=>(x.dataset.ids||"").includes(" "+id+" "));if(!p)return;
   p.classList.remove("pulse");void p.getBoundingClientRect();p.classList.add("pulse");setTimeout(()=>p.classList.remove("pulse"),1400);}
 /* carte de résultat visible à l'écran pour une fiche donnée */
 var VT={busy:0,tok:0};
+function clipOf(r){const W=innerWidth,H=innerHeight;return `inset(${Math.max(0,r.top)}px ${Math.max(0,W-r.right)}px ${Math.max(0,H-r.bottom)}px ${Math.max(0,r.left)}px round 16px)`;}
 function visCard(id){const c=document.querySelector('.view:not([hidden]) .card[data-id="'+id+'"]');if(!c)return null;const r=c.getBoundingClientRect();return r.bottom>40&&r.top<innerHeight-40?c:null;}
 function hideFiche(){if(fEl.hidden||leaveT)return;
-  /* 29/11 : au retour, la fiche se replie dans sa carte si elle est à l'écran */
-  if(NAVD==="back"&&document.startViewTransition&&!VT.busy&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const id=fEl.dataset.id;
+  /* 29/11 (v2) : au retour, la fiche se referme vers sa carte si elle est à l'écran */
+  if(NAVD==="back"&&fEl.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const id=fEl.dataset.id;
     document.body.classList.remove("locked");const dst=visCard(id);
-    if(dst){VT.busy=1;fEl.style.viewTransitionName="map-fiche";
-      const tok=VT.tok;const vt=document.startViewTransition(()=>{fEl.style.viewTransitionName="";if(VT.tok===tok)hideNow();dst.style.viewTransitionName="map-fiche";});
-      vt.finished.finally(()=>{dst.style.viewTransitionName="";VT.busy=0;});return;}
+    if(dst){const r=dst.getBoundingClientRect();fEl.classList.add("vt");
+      try{fEl.animate([{clipPath:"inset(0px 0px 0px 0px round 0px)",opacity:1},{opacity:.7,offset:.55},{clipPath:clipOf(r),opacity:0}],{duration:300,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});}catch(e){}
+      leaveT=setTimeout(()=>{fEl.getAnimations().forEach(a=>a.cancel());hideNow();pulsePin(id);},300);return;}
     else document.body.classList.add("locked");}
   if(NAVD==="back"&&!matchMedia("(prefers-reduced-motion:reduce)").matches){fEl.classList.remove("vt");fEl.classList.add("leaving");document.body.classList.remove("locked");leaveT=setTimeout(hideNow,200);}
   else hideNow();}

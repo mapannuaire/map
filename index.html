@@ -1506,7 +1506,8 @@ html:not([data-loaded]) .view:not([hidden]) main{animation:mapFade var(--dur-2) 
 .opts .op:nth-child(2){animation-delay:.03s}.opts .op:nth-child(3){animation-delay:.06s}.opts .op:nth-child(4){animation-delay:.09s}
 .opts .op:nth-child(5){animation-delay:.12s}.opts .op:nth-child(6){animation-delay:.15s}.opts .op:nth-child(7){animation-delay:.18s}
 .opts .op:nth-child(8){animation-delay:.21s}.opts .op:nth-child(n+9){animation-delay:.24s}
-.card{animation:mapUp var(--dur-2) var(--ease) backwards}
+/* 29/11 : les cartes n'apparaissent en glissant qu'au moment où la liste change (classe posée une seule fois par render) */
+#out.rise .card{animation:mapUp var(--dur-2) var(--ease) backwards}
 .isheet-scrim:not([hidden]){animation:mapFade var(--dur-1) var(--ease) backwards}
 .isheet-scrim:not([hidden]) .isheet{animation:mapSheet var(--dur-2) var(--ease) backwards}
 .fiche:not([hidden]){animation:mapSlide var(--dur-2) var(--ease) backwards}
@@ -1532,7 +1533,7 @@ html[data-loaded] .opts .op{animation:none}
 @keyframes mapLeave{from{opacity:1;transform:none}to{opacity:0;transform:translateX(48px)}}
 html[data-nav="back"] .view:not([hidden]) main{animation:mapBackIn var(--dur-3) var(--ease) backwards}
 html[data-nav="fwd"] .view:not([hidden]) main{animation:mapFwdIn var(--dur-3) var(--ease) backwards}
-html[data-nav] .card,html[data-nav] .opts .op,html[data-nav] .view main *{animation:none!important}
+
 .fiche.leaving{animation:mapLeave .2s var(--ease) forwards;pointer-events:none}
 @supports selector(:has(*)){
   .modetabs{position:relative}
@@ -5832,6 +5833,7 @@ function render(){
   numOf={};kindOf={};let i=1;const keys=(psy?["match",...PSYT]:ORDER).filter(k=>groups[k]);
   keys.forEach(k=>{groups[k].sort((a,b)=>b.mrs-a.mrs||kmOf(a)-kmOf(b));groups[k].forEach(d=>{numOf[d.id]=i++;kindOf[d.id]=k==="match"?"cmp":k;});});
   if(selId&&!numOf[selId]){selId=null;document.getElementById("bubble").hidden=true;}
+  {const o=document.getElementById("out");o.classList.remove("rise");if(!NAVD&&!(window.VT&&VT.busy)&&!document.getElementById("v-res").hidden){void o.offsetWidth;o.classList.add("rise");clearTimeout(o._rt);o._rt=setTimeout(()=>o.classList.remove("rise"),900);}}
   document.getElementById("out").innerHTML=keys.map(k=>`<section><div class="group-h" style="--c:var(--t-${k==="match"?"cmp":k})"><i></i><h2>${GROUPS[k]}</h2><span>${groups[k].length}</span></div><div class="cards">${cardsSplit(groups[k])}</div></section>`).join("");
   const n=items.length;
   const nU=items.filter(d=>d.t.includes("urg")).length,nM=items.filter(d=>d.t.includes("mob")).length,nC=items.filter(d=>d.t.includes("cmp")).length,nO=n-nU-nM-nC;
@@ -6068,7 +6070,7 @@ function hideNow(){clearTimeout(leaveT);leaveT=null;fEl.classList.remove("leavin
 function pulsePin(id){if(!id||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const p=document.querySelector('#lmap .lpin[data-id="'+id+'"]')||[...document.querySelectorAll('#lmap .lclu')].find(x=>(x.dataset.ids||"").includes(" "+id+" "));if(!p)return;
   p.classList.remove("pulse");void p.getBoundingClientRect();p.classList.add("pulse");setTimeout(()=>p.classList.remove("pulse"),1400);}
 /* carte de résultat visible à l'écran pour une fiche donnée */
-const VT={busy:0,tok:0};
+var VT={busy:0,tok:0};
 function visCard(id){const c=document.querySelector('.view:not([hidden]) .card[data-id="'+id+'"]');if(!c)return null;const r=c.getBoundingClientRect();return r.bottom>40&&r.top<innerHeight-40?c:null;}
 function hideFiche(){if(fEl.hidden||leaveT)return;
   /* 29/11 : au retour, la fiche se replie dans sa carte si elle est à l'écran */

@@ -1412,6 +1412,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 #oktoast.on{opacity:1;transform:translate(-50%,0)}
 #oktoast .tick{color:var(--good-soft)}
 @media (prefers-reduced-motion:reduce){.tick{animation:none;stroke-dashoffset:0}#oktoast{transition:none}}
+/* 29/11 : attente PDF / image */
+.btn.busy{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;opacity:1!important}
+.spin{width:1em;height:1em;flex:none;border-radius:50%;border:2.5px solid color-mix(in srgb,currentColor 25%,transparent);border-top-color:currentColor;animation:mapSpin .8s linear infinite;will-change:transform}
+@keyframes mapSpin{to{transform:rotate(360deg)}}
+.busybar{position:absolute;left:0;bottom:0;height:3px;width:40%;border-radius:3px;background:var(--accent);animation:mapBar 1.1s cubic-bezier(.4,0,.2,1) infinite;will-change:transform}
+@keyframes mapBar{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}.busybar{display:none}}
 .lclu b{font:700 var(--fs-md)/1 var(--body);color:var(--accent)}
 .fab-back{display:none}
 .bb-arca.bb-urg{display:flex;align-items:center;gap:var(--sp-2);min-height:48px;padding:0 var(--sp-4) 0 var(--sp-3);border-radius:var(--r-lg);background:var(--urgent);color:#fff;font:600 var(--fs-md)/1 var(--body)}
@@ -5596,7 +5603,7 @@ document.getElementById("zfit").addEventListener("click",()=>drawMap(cur));
 function bubblePin(id){
   const d=D.find(x=>x.id===id);selId=id;offSel=null;
   const b=document.getElementById("bubble");
-  b.innerHTML=`<div class="bh"><div style="display:grid;gap:4px"><div style="display:flex;gap:8px;align-items:center"><span class="num" style="--c:var(--t-${kindOf[id]})">${numOf[id]}</span><b>${esc(d.n)}</b></div><span class="meta">${esc(d.p)} · ${esc(d.o)}</span></div><button class="x" type="button" data-closebubble aria-label="Fermer">×</button></div>
+  b.innerHTML=`<div class="bh"><div style="display:grid;gap:4px"><div style="display:flex;gap:8px;align-items:center"><span class="num" style="--c:var(--t-${kindOf[id]})">${numOf[id]}</span><b>${esc(d.n)}</b></div></div><button class="x" type="button" data-closebubble aria-label="Fermer">×</button></div>
   <div class="row"><button class="btn primary" type="button" data-open="${id}">Voir la fiche</button><a class="btn" href="${mapUrl(d)}" target="_blank" rel="noopener">${ico("pin")}Google Maps</a></div>`;
   b.hidden=false;markSel();
 }
@@ -6180,9 +6187,12 @@ async function ficheFile(d,fmt){
   }finally{printDone();}
 }
 async function sendFiche(d,fmt,btn){
-  const old=btn.innerHTML;btn.disabled=true;btn.textContent="Préparation…";
+  /* 29/11 : petite animation d'attente pendant la fabrication du fichier (tourne même si la page est occupée) */
+  const old=btn.innerHTML;btn.disabled=true;btn.classList.add("busy");btn.setAttribute("aria-busy","true");
+  btn.innerHTML='<span class="spin" aria-hidden="true"></span><span>Préparation…</span><span class="busybar" aria-hidden="true"></span>';
+  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,40)));
   try{
-    const f=await ficheFile(d,fmt);
+    const f=await ficheFile(d,fmt);btn.classList.remove("busy");
     if(navigator.canShare&&navigator.canShare({files:[f]})){
       try{await navigator.share({files:[f],title:d.n,text:d.n+" – "+(d.a||"")});}catch(e){if(e&&e.name!=="AbortError")throw e;}
     }else{
@@ -6191,7 +6201,7 @@ async function sendFiche(d,fmt,btn){
       btn.textContent="Téléchargé";await new Promise(r=>setTimeout(r,1500));
     }
   }catch(e){btn.textContent="Échec, réessayez";await new Promise(r=>setTimeout(r,1800));}
-  btn.innerHTML=old;btn.disabled=false;
+  btn.classList.remove("busy");btn.removeAttribute("aria-busy");btn.innerHTML=old;btn.disabled=false;
 }
 let PR=null;
 function printFiche(d){

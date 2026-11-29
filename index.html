@@ -5287,6 +5287,7 @@ function applySheet(text){
     set("send",g("admission"));
     if(g("documents")!==undefined)set("docs",sheetLines(g("documents")).map(l=>{const p=l.split("|").map(x=>x.trim());return [p[0]||"Document",p[1]||"",p[2]||"",sheetYes(p[3])||/admission/i.test(p[3]||"")?"form":""];}).filter(z=>/^https?:/.test(z[1])));
     {const v=g("photo de l entree");if(v!==undefined){delete d.photo;delete d.noSV;if(/^non$/i.test(v))d.noSV=1;else{const u=mediaUrl(v);if(u)d.photo=u;}}}
+    {const v=g("lien google maps");if(v!==undefined){delete d.gmap;const u=String(v).trim();if(/^https:\/\/((www\.)?google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.[a-z.]+)/i.test(u))d.gmap=u;}}
     {const v=g("plaquette");if(v){const u=mediaUrl(v);if(u&&!(d.docs||[]).some(z=>z[1]===u))d.docs=[...(d.docs||[]),["Plaquette de présentation",u,"PDF",""]];}}
     set("der",g("deroulement")!==undefined?sheetLines(g("deroulement")):undefined);
     set("act",g("activites")!==undefined?sheetLines(g("activites")):undefined);
@@ -5336,7 +5337,10 @@ const LV={mention:"Certifié avec mention",confirmee:"Qualité des soins confirm
 const GROUPS={cure:"Cure · sevrage hospitalier",postcure:"Post-cure",commu:"Communautés · séjour long, vie collective",hdj:"Hôpital de jour",resid:"Hébergement thérapeutique",csapa:"CSAPA",hosp:"Consultations d'addictologie à l'hôpital",spec:"Consultations pour publics spécifiques",amob:"Équipes mobiles d'addictologie",rdr:"Réduction des risques · CAARUD et associations",liberal:"Médecins libéraux",cmp:"CMP adultes de Marseille",match:"CMP de rattachement",urg:"Urgences psychiatriques et crise",mob:"Équipes mobiles · personnes à la rue",entraide:"Groupes d'entraide · AA, NA, Vie Libre…",hdjpsy:"Hôpitaux de jour et CATTP",rehab:"Réhabilitation psychosociale",specialise:"Consultations spécialisées",clinique:"Cliniques psychiatriques privées",consult:"Consultations et psychothérapies",gem:"GEM · groupes d'entraide mutuelle",famille:"Associations d'usagers et de familles",repit:"Répit et alternatives à l'hospitalisation",logement:"Logement accompagné · SAMSAH, résidences",insertion:"Insertion et emploi",ecoute:"Lignes d'écoute",droits:"Droits et accompagnement",hospit:"Hospitalisation temps plein · admissions"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dest=d=>(/Microstructures/.test(d.n)?"":d.n+", ")+d.a;
-const mapUrl=d=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(dest(d));
+/* 29/11 : lien Google direct si la feuille en donne un (colonne « Lien Google Maps ») ; sinon recherche avec un nom court + l'adresse,
+   que Google reconnaît bien mieux que le nom complet de la fiche */
+const shortName=d=>(d.n||"").replace(/\s*\([^)]*\)/g,"").split(/\s[–—-]\s|,\s/)[0].trim();
+const mapUrl=d=>d.gmap||"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((/Microstructures/.test(d.n)?"":shortName(d)+", ")+d.a);
 const dirUrl=d=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(dest(d))+"&travelmode=transit";
 const forms=d=>(d.docs||[]).filter(x=>x[3]==="form");
 const isLib=d=>d.t.includes("liberal");

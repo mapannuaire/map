@@ -154,6 +154,7 @@ select.arrsel{width:100%;border:1.5px solid var(--line);background:var(--surface
 .bottombar .col{display:flex;gap:var(--sp-3);align-items:center;padding-top:var(--sp-3);padding-bottom:calc(var(--sp-3) + env(safe-area-inset-bottom))}
 .bb-arca{font-size:var(--fs-sm);color:var(--muted);line-height:1.2;text-decoration:none;flex:none}
 .bb-arca b{display:block;color:var(--fg);font:600 var(--fs-sm) var(--mono)}
+.cta.pnext{display:block;width:100%;margin-top:var(--sp-3);flex:none;cursor:pointer}
 .cta{flex:1;border:0;background:var(--accent);color:var(--on-accent);border-radius:var(--r-lg);padding:var(--sp-4) var(--sp-4);font-weight:600;font-size:16px;text-align:center;text-decoration:none}
 .qpad{padding-bottom:var(--sp-2)}
 
@@ -1759,6 +1760,8 @@ h1,h2,h3{text-wrap:balance}
       <p class="hint">Règle marseillaise pour les personnes sans domicile sans suivi, ou dont le suivi est interrompu depuis plus de 6 mois. Une personne déjà suivie reste dans son CMP. Si son état ne lui permet pas d'aller loin, le CMP de rattachement oriente vers le CMP le plus proche.</p>
     </section>
     <div id="p-result" class="presult" hidden aria-live="polite"></div>
+    <!-- 30/11 : « Voir tous les CMP » juste sous les deux choix, et plus en bas d'écran -->
+    <button class="cta pnext" type="button" id="pnext">Voir tous les CMP →</button>
     <h2 class="qh qtitle" style="margin-top:22px">Autres ressources</h2>
     <div class="opts pmore" id="p-more"></div>
     <section class="mine" data-mine hidden></section>
@@ -1780,9 +1783,6 @@ h1,h2,h3{text-wrap:balance}
       <button type="button" class="btn" id="p-urg" style="justify-self:start;margin-top:4px">Voir les urgences sur la carte</button>
     </div>
   </main>
-  <div class="bottombar" role="region" aria-label="Suite"><div class="col">
-    <button class="cta" type="button" id="pnext">Voir sur la carte →</button>
-  </div></div>
 </div>
 
 <div id="v-search" class="view" data-view="recherche" hidden>

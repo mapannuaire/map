@@ -176,7 +176,21 @@ select.arrsel{width:100%;border:1.5px solid var(--line);background:var(--surface
 .fab-back{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;border:0;border-radius:var(--r-full);padding:var(--sp-3) var(--sp-5);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:var(--fs-md);box-shadow:0 6px 18px -6px rgba(0,0,0,.45)}
 @media (min-width:900px){.fab-back{left:calc(50% - 320px)}}
 /* 30/11 : sur ordinateur, accueil et fiche plus larges et plus lisibles (avant : colonne de téléphone) */
-@media (min-width:1024px) and (hover:hover) and (pointer:fine){[data-theme-toggle]{display:none!important}}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  [data-theme-toggle]{display:none!important}
+  /* 30/11 : sur ordinateur, les panneaux s'ouvrent au milieu de l'écran, en fenêtre */
+  body .isheet-scrim{align-items:center;padding:24px}
+  body .isheet{width:min(600px,100%);max-height:86vh;border-radius:var(--r-lg);box-shadow:0 30px 80px -20px rgba(10,20,30,.45)}
+  body .isheet .grab{display:none}
+  #sh-sms{display:none}
+  .opts .op,#out .card,.lsrow,.howgrid .op{cursor:pointer}
+  .opts .op:not(.howgrid .op):hover{border-color:var(--c)}
+  #out .card{transition:box-shadow .15s,transform .15s}
+  #out .card:hover{box-shadow:0 6px 18px -6px rgba(15,41,64,.25)}
+  .lsrow:hover{border-color:var(--brand-sea,#1e6fb8)}
+  .insqr{display:flex;gap:16px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+  .insqr img{width:120px;height:120px;image-rendering:pixelated;flex:none}
+}
 @media (min-width:1024px){
   .col{max-width:1240px;padding:0 var(--sp-6,32px)}
   .fab-back{left:max(16px,calc(50% - 620px))}
@@ -6831,7 +6845,10 @@ function paintInstall(){
   document.querySelectorAll("#ins-os button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.os===insOS));
   document.getElementById("ins-now").hidden=!bip;
 }
-function openInstall(){paintInstall();insEl.hidden=false;document.body.classList.add("locked");}
+function openInstall(){paintInstall();
+  if(DESK&&!document.getElementById("ins-qr")){const q=document.createElement("div");q.className="insqr";q.id="ins-qr";
+    q.innerHTML=`<img src="${qrImg("https://mapannuaire.github.io/map/",4)}" alt="Code QR vers mapannuaire.github.io/map"><p class="hint" style="margin:0"><b>Sur votre téléphone</b> : visez ce code avec l'appareil photo, puis suivez les étapes ci-dessous.<br>Sur cet ordinateur, Chrome ou Edge propose aussi « Installer » dans la barre d'adresse.</p>`;
+    document.getElementById("ins-steps").before(q);}insEl.hidden=false;document.body.classList.add("locked");}
 function closeInstall(){insEl.hidden=true;if(fEl.hidden)document.body.classList.remove("locked");}
 document.addEventListener("click",e=>{if(e.target.closest("[data-install]"))openInstall();});
 insEl.addEventListener("click",e=>{
@@ -7031,6 +7048,7 @@ function applyTheme(t){
 }
 /* 30/11 : sur ordinateur, toujours en clair */
 const DESK=matchMedia("(min-width:1024px) and (hover:hover) and (pointer:fine)").matches;
+if(DESK)document.querySelectorAll("[data-install]").forEach(b=>{const t=[...b.childNodes].find(n=>n.nodeType===3&&/téléphone/.test(n.textContent));if(t)t.textContent="Installer l'application";});
 let theme=DESK?"light":(store("addicto13.theme")||"auto");applyTheme(theme);
 const reTile=()=>{if(REAL.on&&REAL.map){REAL.style="";realTiles();}};
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",reTile);}catch(_){}

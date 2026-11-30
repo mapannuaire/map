@@ -177,14 +177,23 @@ select.arrsel{width:100%;border:1.5px solid var(--line);background:var(--surface
 /* 30/11 : sur ordinateur, accueil et fiche plus larges et plus lisibles (avant : colonne de téléphone) */
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){[data-theme-toggle]{display:none!important}}
 @media (min-width:1024px){
-  .col{max-width:880px;padding:0 var(--sp-5)}
-  .fab-back{left:calc(50% - 440px)}
+  .col{max-width:1240px;padding:0 var(--sp-6,32px)}
+  .fab-back{left:max(16px,calc(50% - 620px))}
+  .opts{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}
+  .opts .op:last-child:nth-child(odd){grid-column:auto!important}
   .opts{gap:var(--sp-3)}
   .opts .op:not(.howgrid .op){padding:var(--sp-3) var(--sp-4)}
   :root{--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:18px;--fs-xl:24px;--fs-2xl:32px}
   body{font-size:16px}
   .fpad{font-size:17px}
   .fpad .minimap,.fpad .minimap .lmm{min-height:320px}
+}
+@media (min-width:1100px){
+  .fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:var(--sp-6,32px) 48px;align-items:start}
+  .fside{display:grid;gap:var(--sp-3);position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:2px 2px 16px;scrollbar-width:thin}
+  .fside>*{margin-top:0}
+  .fside .links{grid-template-columns:1fr 1fr}
+  .fmain>.sec:first-child,.fmain>:first-child{margin-top:0}
 }
 .mobbtn{margin-top:var(--sp-3);width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:var(--sp-3);align-items:center;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);color:var(--fg)}
 .mobbtn .ic{width:38px;height:38px;border-radius:var(--r-md);display:grid;place-items:center;color:var(--t-mob);background:color-mix(in srgb,var(--t-mob) 14%,transparent)}
@@ -6199,7 +6208,7 @@ function openFicheNow(d){const id=d.id;VT.tok=(VT.tok||0)+1;
   if(typeof track==="function")track("fiche",id);
   lastFocus=document.activeElement;
   fEl.innerHTML=fiche(d);fEl.dataset.id=id;fEl.hidden=false;document.body.classList.add("locked");fEl.scrollTop=0;
-  miniReal(d);foldSecs();addRecent(id);
+  deskFiche();miniReal(d);foldSecs();addRecent(id);
   const to=document.getElementById("to-"+id),send=document.getElementById("send-"+id);
   const gsend=document.getElementById("gsend-"+id)||{};
   const ml=document.getElementById("mlang-"+id),bt=document.getElementById("body-"+id);
@@ -6214,6 +6223,12 @@ function openFicheNow(d){const id=d.id;VT.tok=(VT.tok||0)+1;
 /* 24/11 : partage, e-mail, impression et fichiers regroupés dans « Donner la fiche » (langue choisie une seule fois) */
 /* 22/11 : à l'ouverture d'une fiche, seules « En bref », « Contacts » et l'envoi par e-mail restent dépliées */
 const FOLD_KEEP=/^(En bref|L.entrée|Contacts|Donner la fiche)/i;
+/* 30/11 : sur grand écran, la fiche passe en deux colonnes : le contenu à gauche ; actions, carte, contacts et « Donner la fiche » à droite */
+function deskFiche(){if(!matchMedia("(min-width:1100px)").matches)return;const pad=fEl.querySelector(".fpad");if(!pad||pad.querySelector(".fgrid"))return;
+  const side=document.createElement("aside"),main=document.createElement("div"),g=document.createElement("div");side.className="fside";main.className="fmain";g.className="fgrid";
+  const isSide=el=>el.matches(".big,.links,.minimap,#mail-sec")||(el.matches("section.sec")&&/^Contacts$/.test((el.querySelector(":scope>h3")||{}).textContent||""));
+  [...pad.children].forEach(el=>{if(el.matches(".fab-back"))return;(isSide(el)?side:main).appendChild(el);});
+  g.append(main,side);pad.prepend(g);}
 function foldSecs(){fEl.querySelectorAll("section.sec").forEach(sec=>{const h=sec.querySelector(":scope>h3");if(!h||FOLD_KEEP.test(h.textContent.trim()))return;
   const dt=document.createElement("details");dt.className="hdet fold";const sm=document.createElement("summary");
   sm.innerHTML=`<span class="hsum">${esc(h.textContent)}</span><span class="chev" aria-hidden="true">▾</span>`;h.remove();dt.appendChild(sm);

@@ -643,6 +643,8 @@ html.nofx *,html.nofx *::before,html.nofx *::after{animation:none!important}
 .hsum{font:600 var(--fs-xs) var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .hdet .chev{margin-left:auto;color:var(--muted);transition:transform var(--dur-1)}
 .hdet[open] .chev{transform:rotate(180deg)}
+.hdet[open].closing .chev{transform:none}
+details.anim{overflow:hidden}
 .hdet.fold>summary~*{margin-top:var(--sp-2)}
 .hrow{display:flex;justify-content:space-between;gap:var(--sp-3);font-size:var(--fs-md);padding:3px 0;border-bottom:1px dashed var(--line)}
 .hrow span:first-child{text-transform:capitalize;color:var(--muted)}
@@ -1518,6 +1520,26 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .linkbtn{background:none;border:0;color:var(--accent);font:500 var(--fs-sm) var(--body);text-decoration:underline;min-height:40px;cursor:pointer}
 
 .mlang{display:flex;align-items:center;gap:var(--sp-2);font:600 var(--fs-sm)/1.2 var(--body);color:var(--fg)}
+/* 30/11 : choix « Pour » dans un panneau MAP au lieu du menu Android */
+.lpick{flex:1;width:100%;min-height:48px;display:flex;align-items:center;gap:10px;padding:0 12px 0 10px;border:1.5px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--fg);font:500 15px/1.25 var(--body);text-align:start;cursor:pointer;transition:border-color .15s,transform .15s}
+.lpick:active{transform:scale(.98)}.lpick:focus-visible{outline:2px solid var(--brand-sea,#1e6fb8);outline-offset:2px}
+.lpick .lp-f{flex:none;min-width:34px;height:30px;padding:0 6px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand-sea,#1e6fb8) 12%,transparent);color:color-mix(in srgb,var(--brand-sea,#1e6fb8) 70%,var(--fg));font:700 12px/1 var(--body)}
+.lpick .lp-t{flex:1;min-width:0}
+.lpick svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+#langsheet h2{margin:0;font:700 var(--fs-lg,19px)/1.2 var(--body)}
+.lslist{display:grid;gap:6px}
+.lslist h3{margin:8px 2px 0;font:700 12px/1.2 var(--body);letter-spacing:.02em;color:var(--muted)}
+.lsrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 12px;border:1.5px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--fg);text-align:start;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.lsrow:active{transform:scale(.98)}
+.lsrow .lp-f{min-width:38px;height:32px;padding:0 6px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand-sea,#1e6fb8) 12%,transparent);color:color-mix(in srgb,var(--brand-sea,#1e6fb8) 70%,var(--fg));font:700 12px/1 var(--body)}
+.lsrow b{display:block;font:600 16px/1.2 var(--body)}.lsrow small{display:block;font:400 13px/1.3 var(--body);color:var(--muted)}
+.lsrow i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.lsrow[aria-checked="true"]{border-color:var(--brand-sea,#1e6fb8);background:color-mix(in srgb,var(--brand-sea,#1e6fb8) 7%,var(--surface))}
+.lsrow[aria-checked="true"] i{border-color:var(--brand-sea,#1e6fb8);background:var(--brand-sea,#1e6fb8)}
+.lsrow[aria-checked="true"] i::after{content:"";width:6px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.lsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.lsgrid .lsrow{gap:8px;padding:8px 10px}.lsgrid .lsrow .lp-f{min-width:32px;height:30px;padding:0 4px}.lsgrid .lsrow i{width:20px;height:20px}
+.lsrow b{text-align:left;unicode-bidi:plaintext;overflow-wrap:anywhere}.lsrow>span:nth-child(2){min-width:0}
 .mlang select{flex:1;min-height:44px;padding:0 var(--sp-3);border:1.5px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--fg);font:500 15px var(--body)}
 
 .repfile input[type=file]{width:100%;font:500 15px var(--body);color:var(--fg);padding:var(--sp-2) 0}
@@ -1952,9 +1974,18 @@ h1,h2,h3{text-wrap:balance}
       <button type="button" class="btn" data-plang="es">Español</button>
       <button type="button" class="btn" data-plang="it">Italiano</button>
       <button type="button" class="btn" data-plang="ka" lang="ka">ქართული (géorgien)</button>
+      <button type="button" class="btn" data-plang="ru" lang="ru">Русский (russe)</button>
     </div>
-    <p class="note" style="margin:0">Pour un PDF : choisir « Enregistrer en PDF » comme imprimante. Traductions à faire relire, en particulier le géorgien et la darija.</p>
+    <p class="note" style="margin:0">Pour un PDF : choisir « Enregistrer en PDF » comme imprimante. Traductions à faire relire, en particulier le géorgien, le russe et la darija.</p>
     <button type="button" class="btn" data-closeplang style="width:100%">Fermer</button>
+  </div>
+</div>
+<div class="isheet-scrim" id="langsheet" hidden>
+  <div class="isheet" role="dialog" aria-modal="true" aria-labelledby="ls-title">
+    <h2 id="ls-title">Pour qui est la fiche ?</h2>
+    <div class="lslist"></div>
+    <p class="note" style="margin:0">Traductions à faire relire par une personne qui parle la langue.</p>
+    <button type="button" class="btn" data-closelang style="width:100%">Fermer</button>
   </div>
 </div>
 <div class="isheet-scrim" id="sharesheet" hidden>
@@ -5849,9 +5880,9 @@ function miniReal(d){
     const sz=m.getSize(),c=sz.divideBy(2),p=m.latLngToContainerPoint(g),mg=26;
     const inView=p.x>mg&&p.x<sz.x-mg&&p.y>mg&&p.y<sz.y-mg;
     const moved=m.getZoom()!==ref.z||m.latLngToContainerPoint(ref.c).distanceTo(c)>40;
-    hb.hidden=!(moved&&inView);ps.hidden=inView;if(inView)return;
+    hb.hidden=!moved;ps.hidden=inView;if(inView)return;
     /* on suit la droite centre → lieu jusqu'au cadre (à droite, on laisse la place aux boutons + / −) */
-    const dx=p.x-c.x,dy=p.y-c.y,L=30,T=30,R=sz.x-58,B=sz.y-64;let k=Infinity;
+    const dx=p.x-c.x,dy=p.y-c.y,L=30,T=30,R=sz.x-58,B=sz.y-74;let k=Infinity;
     if(dx>0)k=Math.min(k,(R-c.x)/dx);if(dx<0)k=Math.min(k,(L-c.x)/dx);
     if(dy>0)k=Math.min(k,(B-c.y)/dy);if(dy<0)k=Math.min(k,(T-c.y)/dy);
     const ex=c.x+dx*k,ey=c.y+dy*k;
@@ -6114,10 +6145,10 @@ function fiche(d){
       <button class="fab-back" type="button" data-close>← Retour</button>
       <section class="sec" id="mail-sec"><h3>Donner la fiche</h3>
         <div class="box mailbox">
-          <label class="mlang"><span>Pour</span><select id="mlang-${d.id}" aria-label="Destinataire et langue de la fiche">
+          <div class="mlang"><span id="mlp-${d.id}">Pour</span><select id="mlang-${d.id}" class="sr-only" tabindex="-1" aria-hidden="true">
             <option value="pro">l'équipe de soins (fiche complète)</option>
-            <optgroup label="la personne, en :"><option value="fr">français</option><option value="en">anglais</option><option value="ar">arabe</option><option value="ary">darija (lettres arabes)</option><option value="ary-lat">darija (lettres latines)</option><option value="es">espagnol</option><option value="it">italien</option><option value="ka">géorgien</option></optgroup>
-          </select></label>
+            <optgroup label="la personne, en :"><option value="fr">français</option><option value="en">anglais</option><option value="ar">arabe</option><option value="ary">darija (lettres arabes)</option><option value="ary-lat">darija (lettres latines)</option><option value="es">espagnol</option><option value="it">italien</option><option value="ka">géorgien</option><option value="ru">russe</option></optgroup>
+          </select><button type="button" class="lpick" data-lpick="${d.id}" aria-haspopup="dialog" aria-labelledby="mlp-${d.id} lpt-${d.id}"><span class="lp-f" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="lp-t" id="lpt-${d.id}">l'équipe de soins (fiche complète)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="shgrid"><button type="button" class="btn primary" data-print>${ico("print")}Imprimer</button><button type="button" class="btn primary" data-share>${ico("share")}Envoyer</button></div>
           <div class="mailrow"><label class="mlabel" for="to-${d.id}">Par e-mail</label>
           <input id="to-${d.id}" type="email" value="${esc(def)}" placeholder="adresse@exemple.fr" autocomplete="email">
@@ -6175,6 +6206,21 @@ function foldSecs(){fEl.querySelectorAll("section.sec").forEach(sec=>{const h=se
   const dt=document.createElement("details");dt.className="hdet fold";const sm=document.createElement("summary");
   sm.innerHTML=`<span class="hsum">${esc(h.textContent)}</span><span class="chev" aria-hidden="true">▾</span>`;h.remove();dt.appendChild(sm);
   [...sec.childNodes].forEach(n=>dt.appendChild(n));sec.appendChild(dt);});}
+/* 30/11 : les menus repliables (Horaires, Sources…) s'ouvrent et se ferment en douceur */
+{const RM=matchMedia("(prefers-reduced-motion:reduce)");
+ document.addEventListener("click",e=>{const sm=e.target.closest("summary");if(!sm||RM.matches)return;const dt=sm.parentElement;
+  if(!dt||dt.tagName!=="DETAILS"||dt.closest("#printsheet,.isheet"))return;
+  e.preventDefault();if(dt._a){dt._a.cancel();dt._a=null;}
+  const kids=[...dt.children].filter(x=>x!==sm),h0=dt.getBoundingClientRect().height,opening=!dt.open||dt.classList.contains("closing");
+  dt.classList.remove("closing");dt.open=true;const hOpen=dt.getBoundingClientRect().height;dt.open=false;const hShut=dt.getBoundingClientRect().height;dt.open=true;
+  dt.classList.add("anim");const end=()=>{dt.classList.remove("anim","closing");dt.style.height="";dt._a=null;};
+  if(opening){dt._a=dt.animate([{height:h0+"px"},{height:hOpen+"px"}],{duration:260,easing:"cubic-bezier(.2,0,0,1)"});
+    kids.forEach((k,i)=>k.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:220,delay:40+i*30,easing:"ease-out",fill:"backwards"}));
+    dt._a.onfinish=end;}
+  else{dt.classList.add("closing");dt._a=dt.animate([{height:h0+"px"},{height:hShut+"px"}],{duration:200,easing:"cubic-bezier(.4,0,1,1)"});
+    kids.forEach(k=>k.animate([{opacity:1},{opacity:0}],{duration:140,easing:"ease-in",fill:"forwards"}));
+    dt._a.onfinish=()=>{dt.open=false;kids.forEach(k=>k.getAnimations().forEach(a=>a.cancel()));end();};}
+ },true);}
 /* 28/11 : au retour, la fiche glisse vers la droite avant de disparaître */
 let leaveT=null;
 function hideNow(){clearTimeout(leaveT);leaveT=null;if(fEl.getAnimations)fEl.getAnimations({subtree:true}).forEach(a=>a.cancel());fEl.classList.remove("leaving","vt");if(fEl.hidden)return;const wasId=fEl.dataset.id;setTimeout(()=>pulsePin(wasId),VT.busy?450:80);fEl.hidden=true;fEl.innerHTML="";fEl.dataset.id="";document.body.classList.remove("locked");if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
@@ -6218,6 +6264,25 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!fEl.hidden)closeFi
 /* Partage : un petit panneau SMS / WhatsApp / autres applis / copier, qui marche partout
    (le menu natif seul échoue dans certains affichages intégrés) */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+/* 30/11 : panneau de choix « Pour » (remplace le menu natif du téléphone) */
+const PROI='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const LNAT={pro:["","l'équipe de soins","fiche complète, en français"],fr:["FR","Français","français"],en:["EN","English","anglais"],ar:["ع","العربية","arabe"],ary:["دار","الدارجة","darija (arabe)"],"ary-lat":["DA","Darija","darija (latin)"],es:["ES","Español","espagnol"],it:["IT","Italiano","italien"],ka:["ქა","ქართული","géorgien"],ru:["РУ","Русский","russe"]};
+const lsEl=document.getElementById("langsheet");let lsSel=null,lsBtn=null;
+function lpSync(sel){const bt=document.querySelector(`[data-lpick="${sel.id.slice(6)}"]`);if(!bt)return;const v=sel.value,n=LNAT[v]||[v,v,v];
+  if(v==="pro")bt.querySelector(".lp-f").innerHTML=PROI;else bt.querySelector(".lp-f").textContent=n[0];bt.querySelector(".lp-t").textContent=v==="pro"?"l'équipe de soins (fiche complète)":"la personne, en "+n[2];}
+function openLang(id,btn){lsSel=document.getElementById("mlang-"+id);lsBtn=btn;if(!lsSel)return;
+  const row=v=>{const n=LNAT[v]||[v,v,v],on=lsSel.value===v;return `<button type="button" class="lsrow" role="radio" aria-checked="${on}" data-lv="${v}"><span class="lp-f" aria-hidden="true">${v==="pro"?PROI:esc(n[0])}</span><span><b dir="auto"${v!=="pro"?` lang="${v==="ary"?"ar":v==="ary-lat"?"fr":v}"`:""}>${esc(v==="pro"?"L'équipe de soins":n[1])}</b><small>${esc(n[2])}</small></span><i aria-hidden="true"></i></button>`;};
+  const vals=[...lsSel.options].map(o=>o.value).filter(v=>v!=="pro");
+  lsEl.querySelector(".lslist").innerHTML=`<div role="radiogroup" aria-label="Pour" style="display:grid;gap:6px">${row("pro")}<h3>La personne, dans sa langue</h3><div class="lsgrid">${vals.map(row).join("")}</div></div>`;
+  lsEl.hidden=false;const cur=lsEl.querySelector('[aria-checked="true"]');if(cur)cur.focus({preventScroll:true});}
+function closeLang(){lsEl.hidden=true;if(history.state&&history.state.sub){skipPop++;history.back();}if(lsBtn)lsBtn.focus({preventScroll:true});}
+new MutationObserver(()=>{if(!lsEl.hidden&&!(history.state&&history.state.sub))history.pushState(Object.assign({},history.state,{sub:1}),"",location.href);}).observe(lsEl,{attributes:true,attributeFilter:["hidden"]});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lpick]");if(b)openLang(b.dataset.lpick,b);});
+lsEl.addEventListener("click",e=>{if(e.target===lsEl||e.target.closest("[data-closelang]"))return closeLang();
+  const r=e.target.closest("[data-lv]");if(!r||!lsSel)return;
+  lsEl.querySelectorAll("[data-lv]").forEach(x=>x.setAttribute("aria-checked",x===r?"true":"false"));
+  lsSel.value=r.dataset.lv;lsSel.dispatchEvent(new Event("change",{bubbles:true}));lpSync(lsSel);setTimeout(closeLang,160);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!lsEl.hidden)closeLang();});
 const shEl=document.getElementById("sharesheet");let shText="";
 function shareFiche(d){
   const ml=document.getElementById("mlang-"+d.id),lg=ml?ml.value:"pro";
@@ -6354,11 +6419,12 @@ const PT={
  ar:{dir:"rtl",intro:"تمّ توجيهك إلى هذا المكان. يُرجى إظهار هذه الورقة في الاستقبال.",addr:"العنوان",access:"كيفية الوصول",walk:"دقائق سيرًا",contacts:"الاتصال",phone:"الهاتف",email:"البريد الإلكتروني",hours:"أوقات العمل",closed:"مغلق",days:["الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"],bring:"أحضِر معك إن وُجدت",list:"بطاقة Vitale (بطاقة التأمين الصحي)، وثيقة الهوية، الوصفات الطبية والأدوية الحالية",call:"يُرجى الاتصال قبل المجيء لتأكيد الموعد.",urg:"حالة طارئة خطيرة: 15 أو 112 · أفكار انتحارية: 3114 (مجاني، على مدار الساعة)",rdv:"الموعد وملاحظات",f:["التاريخ","الساعة","مع"],online:"على الإنترنت",check:"قد تتغيّر المعلومات: يُرجى التأكّد بالهاتف."},
  ary:{dir:"rtl",intro:"صيفطوك لهاد البلاصة. ورّي هاد الورقة فالاستقبال.",addr:"العنوان",access:"كيفاش توصل",walk:"دقايق على رجليك",contacts:"باش تتاصل",phone:"التيليفون",email:"الإيميل",hours:"الأوقات",closed:"مسدود",days:["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الحد"],bring:"جيب معاك إلا كانو عندك",list:"كارط Vitale، لاكارط ولا الباسبور، الأوردونونص والدوا اللي كتاخد",call:"عيّط قبل ما تجي باش تأكد الوقت.",urg:"إلا كانت حالة خطيرة: 15 ولا 112 · إلا جاوك أفكار ديال الانتحار: 3114 (فابور، ليل ونهار)",rdv:"الموعد والملاحظات",f:["النهار","الساعة","مع"],online:"فالأنترنيت",check:"المعلومات يقدرو يتبدلو: تأكد بالتيليفون."},
  "ary-lat":{dir:"ltr",intro:"Siftouk l had lblassa. Werri had lwer9a f l'accueil.",addr:"L'adresse",access:"Kifach twsel",walk:"d9aye9 3la rjlik",contacts:"Bach tt3ayet",phone:"Tilifoun",email:"Email",hours:"Lw9at",closed:"msdoud",days:["Letnin","Tlata","Larb3a","Lkhmis","Jjem3a","Ssebt","L7ed"],bring:"Jib m3ak ila kanou 3ndek",list:"Carte Vitale, la carte d'identité wla lpasseport, les ordonnances w ddwa li katakhod",call:"3eyyet 9bel ma tji bach t2ekked lwe9t.",urg:"Ila kanet 7ala khatira: 15 wla 112 · Ila jawek afkar dyal linti7ar: 3114 (fabor, lil w nhar)",rdv:"Lmaw3id w lmola7adat",f:["Nhar","Sa3a","M3a"],online:"F l'internet",check:"Lma3loumat y9edrou ytbeddlou: t2ekked b tilifoun."},
- ka:{dir:"ltr",intro:"თქვენ გადმოგამისამართეს ამ დაწესებულებაში. აჩვენეთ ეს ფურცელი მიმღებში.",addr:"მისამართი",access:"როგორ მივიდეთ",walk:"წთ ფეხით",contacts:"კონტაქტები",phone:"ტელეფონი",email:"ელ-ფოსტა",hours:"სამუშაო საათები",closed:"დაკეტილია",days:["ორშაბათი","სამშაბათი","ოთხშაბათი","ხუთშაბათი","პარასკევი","შაბათი","კვირა"],bring:"თან იქონიეთ, თუ გაქვთ",list:"Vitale-ს ბარათი (სამედიცინო დაზღვევის ბარათი), პირადობის დამადასტურებელი დოკუმენტი, რეცეპტები და მიმდინარე მედიკამენტები",call:"მოსვლამდე დარეკეთ, რომ დრო დაადასტუროთ.",urg:"სიცოცხლისთვის საშიში მდგომარეობა: 15 ან 112 · სუიციდური აზრები: 3114 (უფასო, 24/7)",rdv:"ვიზიტი და შენიშვნები",f:["თარიღი","დრო","ვისთან"],online:"ონლაინ",check:"ინფორმაცია შეიძლება შეიცვალოს: გადაამოწმეთ ტელეფონით."}};
+ ka:{dir:"ltr",intro:"თქვენ გადმოგამისამართეს ამ დაწესებულებაში. აჩვენეთ ეს ფურცელი მიმღებში.",addr:"მისამართი",access:"როგორ მივიდეთ",walk:"წთ ფეხით",contacts:"კონტაქტები",phone:"ტელეფონი",email:"ელ-ფოსტა",hours:"სამუშაო საათები",closed:"დაკეტილია",days:["ორშაბათი","სამშაბათი","ოთხშაბათი","ხუთშაბათი","პარასკევი","შაბათი","კვირა"],bring:"თან იქონიეთ, თუ გაქვთ",list:"Vitale-ს ბარათი (სამედიცინო დაზღვევის ბარათი), პირადობის დამადასტურებელი დოკუმენტი, რეცეპტები და მიმდინარე მედიკამენტები",call:"მოსვლამდე დარეკეთ, რომ დრო დაადასტუროთ.",urg:"სიცოცხლისთვის საშიში მდგომარეობა: 15 ან 112 · სუიციდური აზრები: 3114 (უფასო, 24/7)",rdv:"ვიზიტი და შენიშვნები",f:["თარიღი","დრო","ვისთან"],online:"ონლაინ",check:"ინფორმაცია შეიძლება შეიცვალოს: გადაამოწმეთ ტელეფონით."},
+ ru:{dir:"ltr",intro:"Вас направили в это учреждение. Покажите этот лист в регистратуре.",addr:"Адрес",access:"Как добраться",walk:"мин пешком",contacts:"Контакты",phone:"Телефон",email:"Эл. почта",hours:"Часы работы",closed:"закрыто",days:["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"],bring:"Возьмите с собой, если есть",list:"карту Vitale (медицинская страховка), удостоверение личности, рецепты и лекарства, которые вы сейчас принимаете",call:"Позвоните перед визитом, чтобы уточнить время.",urg:"Угроза жизни: 15 или 112 · Мысли о самоубийстве: 3114 (бесплатно, круглосуточно)",rdv:"Приём и заметки",f:["Дата","Время","С кем"],online:"Онлайн",check:"Информация может измениться: уточните по телефону."}};
 function entreeHtml(d){const sv=svUrl(d);if(!d.photo)return "";
   return `<section class="sec entree"><h3>L'entrée</h3>${d.photo?`<figure class="entree-fig"><img src="${esc(d.photo)}" alt="Entrée de ${esc(d.n)}" loading="lazy" decoding="async" width="800" height="600" onerror="this.closest('figure').remove()"><figcaption>Photo proposée par une équipe de soins</figcaption></figure>`:""}
     <div class="entree-acts">${sv?`<a class="btn" href="${sv}" target="_blank" rel="noopener">${ico("photo")}Voir la rue (Street View)</a>`:""}<button type="button" class="linkbtn" data-report="${d.id}" data-pre="photo">Proposer une photo plus récente</button></div></section>`;}
-const PT_ENT={fr:"L'entrée",en:"The entrance",es:"La entrada",it:"L'ingresso",ar:"المدخل","ary":"الباب ديال البلاصة","ary-lat":"L-bab dyal l-blasa",ka:"შესასვლელი"};
+const PT_ENT={fr:"L'entrée",en:"The entrance",es:"La entrada",it:"L'ingresso",ar:"المدخل","ary":"الباب ديال البلاصة","ary-lat":"L-bab dyal l-blasa",ka:"შესასვლელი",ru:"Вход"};
 function patientSheet(d,lg){
   const T=PT[lg]||PT.fr,F=PT.fr,bi=(t,f)=>lg==="fr"?t:`${t}<small class="ps-fr" dir="ltr" lang="fr">${f}</small>`;
   const H=d.hours;
@@ -6682,6 +6748,7 @@ function back(){navDir("back");
 window.addEventListener("popstate",e=>{
   if(skipPop>0){skipPop--;return;}
   if(!subEl.hidden){subEl.hidden=true;return;}
+  if(!lsEl.hidden){lsEl.hidden=true;return;}
   if(e.state&&e.state.sub){setTimeout(()=>{skipPop++;history.back();},0);}
   const i=e.state&&e.state.i;navDir(i&&i>stack.length?"fwd":"back");
   if(i&&i<stack.length){stack.length=i;display(stack[i-1]);}

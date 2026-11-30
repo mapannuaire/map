@@ -174,6 +174,17 @@ select.arrsel{width:100%;border:1.5px solid var(--line);background:var(--surface
 .iconback{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}
 .fab-back{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;border:0;border-radius:var(--r-full);padding:var(--sp-3) var(--sp-5);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:var(--fs-md);box-shadow:0 6px 18px -6px rgba(0,0,0,.45)}
 @media (min-width:900px){.fab-back{left:calc(50% - 320px)}}
+/* 30/11 : sur ordinateur, accueil et fiche plus larges et plus lisibles (avant : colonne de téléphone) */
+@media (min-width:1024px){
+  .col{max-width:880px;padding:0 var(--sp-5)}
+  .fab-back{left:calc(50% - 440px)}
+  .opts{gap:var(--sp-3)}
+  .opts .op:not(.howgrid .op){padding:var(--sp-3) var(--sp-4)}
+  :root{--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:18px;--fs-xl:24px;--fs-2xl:32px}
+  body{font-size:16px}
+  .fpad{font-size:17px}
+  .fpad .minimap,.fpad .minimap .lmm{min-height:320px}
+}
 .mobbtn{margin-top:var(--sp-3);width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:var(--sp-3);align-items:center;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);color:var(--fg)}
 .mobbtn .ic{width:38px;height:38px;border-radius:var(--r-md);display:grid;place-items:center;color:var(--t-mob);background:color-mix(in srgb,var(--t-mob) 14%,transparent)}
 .mobbtn .ic svg{width:22px;height:22px}

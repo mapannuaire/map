@@ -6365,7 +6365,17 @@ async function ficheFile(d,fmt){
         P.forEach(k=>{const v=cs[k];if(v&&/color\(|color-mix|oklch|oklab|lab\(|lch\(/.test(v)){el.style.setProperty(k.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),k==="boxShadow"?"none":/^(background|fill)/.test(k)?"#ffffff":k==="color"?"#000000":"#bbbbbb","important");}});});};
     const fixAll=doc=>{fixColors(doc);const win=doc.defaultView;
       /* pastilles de ligne des arrêts : html2canvas les rend mal, on les remplace par du texte coloré */
-      doc.querySelectorAll("#printsheet .stlab i").forEach(i=>{const c=win.getComputedStyle(i).backgroundColor,bb=doc.createElement("b");bb.textContent=i.textContent+"\u00a0";bb.style.color=c;bb.style.fontWeight="800";i.replaceWith(bb);});};
+      /* 30/11 : couleurs des lignes lues dans la page (la copie ne les calcule pas toujours) ; tracés du plan figés en image */
+      const LCOL={M1:cssVar("--m1"),M2:cssVar("--m2"),T1:cssVar("--t1"),T2:"#b8a800",T3:cssVar("--t3")};
+      const oc=[...document.querySelectorAll("#printsheet .minimap .leaflet-overlay-pane>:is(canvas,svg)")],cc=[...doc.querySelectorAll("#printsheet .minimap .leaflet-overlay-pane>:is(canvas,svg)")];
+      cc.forEach((c,k)=>{const o=oc[k];if(!o)return;const box=o.parentNode.getBoundingClientRect(),r=o.getBoundingClientRect();
+        try{const im=doc.createElement("img");
+          if(o.tagName==="canvas"||o.tagName==="CANVAS")im.src=o.toDataURL();
+          else{const x=o.cloneNode(true);x.setAttribute("xmlns","http://www.w3.org/2000/svg");x.setAttribute("width",r.width);x.setAttribute("height",r.height);x.removeAttribute("style");
+            im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(x));}im.style.cssText=`position:absolute;left:${r.left-box.left}px;top:${r.top-box.top}px;width:${r.width}px;height:${r.height}px;max-width:none;pointer-events:none`;
+          c.replaceWith(im);}catch(_){}});
+      doc.querySelectorAll("#printsheet .stlab i").forEach(i=>{const c=LCOL[i.textContent.trim()]||"#17558c",bb=doc.createElement("b");bb.textContent=i.textContent+"\u00a0";bb.style.color=c;bb.style.fontWeight="800";i.replaceWith(bb);});
+      doc.querySelectorAll("#printsheet .stlab").forEach(l=>{l.style.display="inline-block";l.style.whiteSpace="nowrap";});};
     const cv=await html2canvas(sh,{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,onclone:fixAll});
     const name=(d.n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50)||"fiche");
     if(fmt==="jpg"){const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.9));return new File([blob],name+".jpg",{type:"image/jpeg"});}

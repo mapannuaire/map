@@ -234,7 +234,8 @@ select.arrsel{width:100%;border:1.5px solid var(--line);background:var(--surface
 @media (min-width:1100px){
   .fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:var(--sp-6,32px) 48px;align-items:start}
   .fside{display:grid;gap:var(--sp-3);position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:2px 2px 16px;scrollbar-width:thin}
-  .fside>*{margin-top:0}
+  .fside>*{margin-top:0!important}
+  .fside{padding-top:10px}
   .fside .links{grid-template-columns:1fr 1fr}
   .fmain>.sec:first-child,.fmain>:first-child{margin-top:0}
 }
@@ -6300,7 +6301,7 @@ const FOLD_KEEP=/^(En bref|L.entrée|Contacts|Donner la fiche)/i;
 /* 30/11 : sur grand écran, la fiche passe en deux colonnes : le contenu à gauche ; actions, carte, contacts et « Donner la fiche » à droite */
 function deskFiche(){if(!matchMedia("(min-width:1100px)").matches||document.documentElement.classList.contains("dock"))return;const pad=fEl.querySelector(".fpad");if(!pad||pad.querySelector(".fgrid"))return;
   const side=document.createElement("aside"),main=document.createElement("div"),g=document.createElement("div");side.className="fside";main.className="fmain";g.className="fgrid";
-  const isSide=el=>el.matches(".big,.links,.minimap,#mail-sec")||(el.matches("section.sec")&&/^Contacts$/.test((el.querySelector(":scope>h3")||{}).textContent||""));
+  const isSide=el=>el.matches(".big,.links,.minimap");/* 1/12 : contacts et « Donner la fiche » restent dans la colonne principale, pour l'équilibrer */
   [...pad.children].forEach(el=>{if(el.matches(".fab-back"))return;(isSide(el)?side:main).appendChild(el);});
   g.append(main,side);pad.prepend(g);}
 function foldSecs(){fEl.querySelectorAll("section.sec").forEach(sec=>{const h=sec.querySelector(":scope>h3");if(!h||FOLD_KEEP.test(h.textContent.trim()))return;
@@ -6424,6 +6425,8 @@ document.addEventListener("click",e=>{
   if(!w){try{window.top.location.href=a.href}catch(_){location.href=a.href}}
 },true);
 /* ---------- Impression d'une fiche : une page A4, deux colonnes, avec la carte ---------- */
+let PSHORT=false;
+const psCH=(d,hrs)=>`${d.c.length?`<h2>Contacts</h2><table>${d.c.map(([l,v])=>`<tr><td>${esc(l)}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>`:""}${hrs?`<h2>Horaires</h2><table class="ps-h">${hrs}</table>`:""}`;
 function printSheet(d){
   const H=d.hours,J=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
   const hrs=H?(H.semaine?J.map((j,i)=>{const sl=H.semaine[i+1]||[];return `<tr><td>${j}</td><td>${sl.length?sl.map(([a,b])=>fmtH(a)+"–"+fmtH(b)).join(", "):"fermé"}</td></tr>`;}).join(""):"")+(H.texte?`<tr><td colspan="2" class="pn">${esc(H.texte)}</td></tr>`:""):"";
@@ -6431,6 +6434,8 @@ function printSheet(d){
   const docs=d.docs||[],kd=keyDocs(d,4);
   return `<div class="ps-head"><div class="ps-qr"><img src="${qrImg(ficheUrl(d),2)}" alt=""><span>Fiche en ligne</span></div><div class="ps-tags">${d.t.map(t=>esc(L[t]||t)).join(" · ")}</div><h1>${esc(d.n)}</h1><div class="ps-org">${esc(d.o||"")}</div>
     <div class="ps-addr"><b>${esc(d.a||"")}</b>${tr?`<br>Accès : ${tr}`:""}</div></div>
+  ${(()=>{/* 1/12 : fiche courte (peu de rubriques) → contacts et horaires passent à gauche, pour ne pas laisser une colonne vide */
+    const leftLen=(d.f||[]).join("").length+(d.der||[]).join("").length+(d.send||"").length+kd.length*200;PSHORT=leftLen<500;return "";})()}
   <div class="ps-cols"><div class="ps-left">
     ${d.warn?`<p class="ps-warn">${esc(d.warn)}</p>`:""}
     <h2>En bref</h2><ul>${(d.f||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
@@ -6438,10 +6443,10 @@ function printSheet(d){
     ${d.send?`<h2>Admission</h2><p>${esc(d.send)}</p>`:""}
     ${kd.length?`<h2>Documents à télécharger</h2><div class="ps-docs">${kd.map(([l,u,s,k])=>{const su=u.replace(/^https?:\/\/(www\.)?/,"");return `<div class="ps-doc"><img src="${qrImg(u,2,"L")}" alt=""><div><b>${esc(l)}</b>${k==="form"?" <i>(admission)</i>":""}<br><span class="ps-url">${esc(su.slice(0,70))}${su.length>70?"…":""}</span></div></div>`;}).join("")}</div>${docs.length>kd.length?`<p class="ps-more">+ ${docs.length-kd.length} autre(s) document(s) sur la fiche en ligne</p>`:""}`:""}
     ${d.has?`<h2>Évaluation HAS</h2><p>${esc(LV[d.has[0]])} (${esc(d.has[1])})</p>`:""}
+    ${PSHORT?psCH(d,hrs):""}
   </div><div class="ps-right">
     <div id="ps-map"></div>
-    ${d.c.length?`<h2>Contacts</h2><table>${d.c.map(([l,v])=>`<tr><td>${esc(l)}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>`:""}
-    ${hrs?`<h2>Horaires</h2><table class="ps-h">${hrs}</table>`:""}
+    ${PSHORT?"":psCH(d,hrs)}
     ${d.site?`<p class="ps-url">${esc(d.site.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</p>`:""}
   </div></div>
   <div class="ps-notes"><div class="ps-nt">Rendez-vous et notes</div>

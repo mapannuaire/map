@@ -5452,7 +5452,7 @@ function applySheet(text){
     if(DAYS.some(k=>g(k)!==undefined)||g("horaires precisions")!==undefined){
       const sem={};let any=false;DAYS.forEach((k,j)=>{const v=sheetDay(g(k));sem[j+1]=v;if(v.length)any=true;});
       const tx=g("horaires precisions")||"";
-      if(any||tx){const nh={...(d.hours||{}),texte:tx};if(any)nh.semaine=sem;else delete nh.semaine;d.hours=nh;}else delete d.hours;}
+      if(any||tx){const nh={...(d.hours||{}),texte:tx};if(any)nh.semaine=sem;else delete nh.semaine;if(!any&&/24\s*h?\s*\/\s*24/i.test(tx))nh.h24=true;d.hours=nh;}else delete d.hours;}
     if(g("remarque")!==undefined)d.note=g("remarque");if(d.note===undefined)d.note="";
     if(g("a confirmer")!==undefined){if(sheetYes(g("a confirmer")))d.v=1;else delete d.v;}
     set("chk",g("verifie le")!==undefined?sheetDate(g("verifie le")):undefined);
@@ -5846,7 +5846,6 @@ document.getElementById("bubble").addEventListener("click",e=>{
 /* Leaflet expose window.L ; dans ce fichier, L désigne les libellés des types */
 const LF=window.L||null;
 /* Automates d'échange de seringues (Sleep In, 24h/24) : emplacements de la cartographie RdR-Addicto (GoGoCarto) et de Drogues Info Service ; les autres restent dans la fiche */
-const AUTOMATES=[[43.32944,5.42731,"sortie du métro Frais Vallon (13013)"],[43.292138,5.401266,"devant la Timone, bd Jean Moulin (13005)"],[43.279304,5.399056,"109 chemin de l'Argile, angle bd Rabatau (13010)"],[43.274634,5.390289,"43 avenue du Prado (13008)"]];
 const SYRINGE='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>';
 const REAL={on:false,map:null,tiles:null,layer:null,style:"",ok:0,err:0};
 const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#888";
@@ -5931,11 +5930,6 @@ function realPins(){
       const sz=REAL.map.getSize(),pad=Math.max(8,Math.min(50,Math.round(Math.min(sz.x,sz.y)/6))),zf=REAL.map.getBoundsZoom(b,false,[pad*2,pad*2]);
       REAL.map.setView(b.getCenter(),Math.min(17,Math.max(zf,REAL.map.getZoom()+1.5)));});
     m.addTo(REAL.layer);});
-  /* 28/11 : chaque automate d'échange de seringues a son petit logo sur le plan (en plus du numéro de la fiche) */
-  const AID="am-automates-distributeurs-echangeurs-de-se";
-  if(REAL.items.some(d=>d.id===AID))AUTOMATES.forEach(([lat,lng,lab])=>{
-    const m=LF.marker([lat,lng],{icon:LF.divIcon({className:"",html:`<span class="lauto">${SYRINGE}</span>`,iconSize:[24,24],iconAnchor:[12,12]}),keyboard:true,title:"Automate d'échange de seringues · "+lab,zIndexOffset:-2000});
-    m.on("click",e=>{LF.DomEvent.stopPropagation(e);bubblePin(AID);});m.addTo(REAL.layer);});
 }
 function realFit(){if(REAL.on&&cur.length)drawMap(cur);}
 /* Petite carte de la fiche : vraie carte OpenStreetMap si possible, sinon le dessin reste visible */

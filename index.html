@@ -800,6 +800,13 @@ details.anim{overflow:hidden}
 .pslist tr{break-inside:avoid}
 .listtools{display:none}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.listtools{display:flex;justify-content:flex-end;margin:0 0 var(--sp-2)}.listtools .btn{gap:8px;cursor:pointer}.listtools svg{width:18px;height:18px}}
+#callask{position:fixed;z-index:60;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:4px;padding:5px 5px 5px 12px;border-radius:999px;background:var(--surface);color:var(--fg);border:1px solid var(--line);box-shadow:0 6px 18px -8px rgba(10,30,45,.45);font:500 var(--fs-sm) var(--body);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
+#callask.on{opacity:1;transform:none;pointer-events:auto}
+#callask .ca-t{padding-right:4px;white-space:nowrap}
+#callask button{border:0;background:transparent;color:var(--accent,#0d5a88);font:600 var(--fs-sm) var(--body);padding:6px 9px;border-radius:999px;cursor:pointer;min-height:32px}
+#callask button:active{background:color-mix(in srgb,var(--accent,#0d5a88) 12%,transparent)}
+#callask .ca-x{color:var(--muted);font-size:18px;line-height:1;padding:4px 8px}
+@media (prefers-reduced-motion:reduce){#callask{transition:none}}
 #printsheet.capture{position:fixed;left:0;top:0;z-index:-5;width:186mm;padding:6mm;font:9.5pt/1.35 var(--body)}
 @media print{
   @page{size:A4;margin:12mm}
@@ -7090,7 +7097,26 @@ document.addEventListener("click",e=>{
   const op=e.target.closest(".op[data-k]");if(op)track("categorie",op.dataset.k);
   const tel=e.target.closest('a[href^="tel:"]');if(tel)track("appel",(!fEl.hidden&&fEl.dataset.id)||tel.getAttribute("href").slice(4));
   const sh=e.target.closest("[data-share]");if(sh)track("partage",fEl.dataset.id||"");
+  /* 3/12 : on note l'appel pour demander, au retour dans MAP, s'il a abouti */
+  if(tel){const fid=(!fEl.hidden&&fEl.dataset.id)||(tel.closest("#bubble")&&selId)||null;callAsk.pending={id:fid,num:tel.getAttribute("href").slice(4),t:Date.now()};}
 },true);
+/* 3/12 : « L'appel a abouti ? » — petit bandeau discret en bas, facultatif, qui disparaît seul */
+const callAsk={pending:null,el:null,tm:null};
+function callAskShow(){const p=callAsk.pending;callAsk.pending=null;if(!p)return;const dt=Date.now()-p.t;if(dt<4000||dt>45*60000)return;
+  const d=p.id&&D.find(x=>x.id===p.id);
+  let el=callAsk.el;if(!el){el=document.createElement("div");el.id="callask";el.setAttribute("role","status");document.body.appendChild(el);callAsk.el=el;
+    el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
+      if(v==="x"){callAskHide();return;}
+      if(v==="ok")track("appel_ok",el.dataset.id||el.dataset.num);
+      else{track("appel_ko",el.dataset.id||el.dataset.num);
+        try{supaPost("map_signalements",{type:"erreur",fiche_id:el.dataset.id||null,fiche_nom:el.dataset.nom||null,motif:"numero",commentaire:("Appel sans succès au "+el.dataset.num+" (réponse rapide après l'appel)").slice(0,2000),version:VERSION},true).catch(()=>{});}catch(_){}}
+      el.innerHTML='<span class="ca-t">Merci&nbsp;!</span>';clearTimeout(callAsk.tm);callAsk.tm=setTimeout(callAskHide,1400);});}
+  el.dataset.id=d?d.id:"";el.dataset.nom=d?d.n.slice(0,200):"";el.dataset.num=p.num;
+  el.innerHTML=`<span class="ca-t">L'appel a abouti&nbsp;?</span><button type="button" data-v="ok">Oui</button><button type="button" data-v="ko">Non</button><button type="button" class="ca-x" data-v="x" aria-label="Fermer">×</button>`;
+  el.classList.add("on");clearTimeout(callAsk.tm);callAsk.tm=setTimeout(callAskHide,12000);}
+function callAskHide(){if(callAsk.el)callAsk.el.classList.remove("on");}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&callAsk.pending)setTimeout(callAskShow,500);});
+addEventListener("focus",()=>{if(callAsk.pending)setTimeout(callAskShow,500);});
 /* 28/11 : on ne garde qu'un mot seul, en lettres (jamais une phrase ni un nom complet), et seulement s'il n'a donné aucune fiche */
 {let st=null;document.getElementById("sq").addEventListener("input",()=>{clearTimeout(st);st=setTimeout(()=>{
   const q=nrm(document.getElementById("sq").value).trim();

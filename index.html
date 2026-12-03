@@ -5480,7 +5480,11 @@ const dest=d=>(/Microstructures/.test(d.n)?"":d.n+", ")+d.a;
 /* 29/11 : lien Google direct si la feuille en donne un (colonne « Lien Google Maps ») ; sinon recherche avec un nom court + l'adresse,
    que Google reconnaît bien mieux que le nom complet de la fiche */
 const shortName=d=>(d.n||"").replace(/\s*\([^)]*\)/g,"").split(/\s[–—-]\s|,\s/)[0].trim();
-const mapUrl=d=>d.gmap||"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((/Microstructures/.test(d.n)?"":shortName(d)+", ")+d.a);
+/* 3/12 : un lien « place_id: » s'ouvre mal dans l'appli Google Maps (recherche vide) → format officiel query + query_place_id, compris par l'appli et le site */
+const mapQ=d=>(/Microstructures/.test(d.n)?"":shortName(d)+", ")+(d.a||"");
+const mapUrl=d=>{const g=d.gmap||"";const m=g.match(/place_id:([A-Za-z0-9_-]+)/);
+  if(m)return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ(d))+"&query_place_id="+m[1];
+  return g||"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ(d));};
 const dirUrl=d=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(dest(d))+"&travelmode=transit";
 const forms=d=>(d.docs||[]).filter(x=>x[3]==="form");
 const isLib=d=>d.t.includes("liberal");

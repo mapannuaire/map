@@ -800,6 +800,9 @@ details.anim{overflow:hidden}
 .pslist tr{break-inside:avoid}
 .listtools{display:none}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.listtools{display:flex;justify-content:flex-end;margin:0 0 var(--sp-2)}.listtools .btn{gap:8px;cursor:pointer}.listtools svg{width:18px;height:18px}}
+.offline{margin:-6px 0 var(--sp-3);display:inline-flex;align-items:center;gap:6px;font:500 var(--fs-xs) var(--body);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.offline::before{content:"";width:7px;height:7px;border-radius:50%;background:#b7791f}
+.offline[hidden]{display:none}
 /* 3/12 : zones de toucher d'au moins 44 px sur les petits boutons (numéros d'urgence, thème, infos, lien Google de la carte) */
 .urgline a,.newsbtn,.mmlink{position:relative}
 .urgline a::after,.newsbtn::after,.mmlink::after{content:"";position:absolute;inset:-10px -12px}
@@ -7219,8 +7222,9 @@ async function refreshFromSheet(){
   try{
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),10000);
     const r=await fetch(SHEET_CSV,{cache:"no-store",signal:ctl.signal});clearTimeout(to);
-    if(!r.ok)return;const t=await r.text();
+    if(!r.ok){netState(false);return;}const t=await r.text();
     if(!/identifiant/i.test(t.slice(0,300)))return;
+    try{localStorage.setItem("map.sync",String(Date.now()));}catch(_){}netState(true);
     let old="";try{old=localStorage.getItem(SHEET_KEY)||"";}catch(_){}
     if(t===old)return;
     try{localStorage.setItem(SHEET_KEY,t);}catch(_){}
@@ -7231,8 +7235,17 @@ async function refreshFromSheet(){
     const cur=stack[stack.length-1]||"";
     if(!fEl.hidden&&fEl.dataset.id&&D.some(d=>d.id===fEl.dataset.id))(id=>{fEl.dataset.id="";openFiche(id);})(fEl.dataset.id);
     else if(cur==="resultats")render();
-  }catch(_){}
+  }catch(_){netState(false);}
 }
+/* 3/12 : hors connexion, on le dit discrètement, avec la date des informations affichées */
+function netState(ok){const off=!navigator.onLine;let t=0;try{t=+localStorage.getItem("map.sync")||0;}catch(_){}
+  const when=t?new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"";
+  const txt=`Hors connexion${when?` · infos du ${when}`:""}`;
+  document.querySelectorAll(".urgline").forEach(u=>{let o=u.nextElementSibling;if(!o||!o.classList.contains("offline")){o=document.createElement("p");o.className="offline";o.setAttribute("role","status");u.after(o);}o.textContent=txt;o.hidden=!off;});
+  document.documentElement.classList.toggle("is-off",off);}
+addEventListener("offline",()=>netState(false));
+addEventListener("online",()=>{netState(true);refreshFromSheet();});
+if(!navigator.onLine)netState(false);
 refreshFromSheet();
 
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});});}

@@ -655,6 +655,8 @@ a.card{color:inherit;text-decoration:none}
 .fh .backlink{color:#fff}
 .fhtop{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
 .flogo{flex:none;display:grid;place-items:center;height:52px;max-width:132px;padding:6px 10px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.flogo.clair{background:#9aa6b1}
+#printsheet .ps-logo.clair{background:#9aa6b1;padding:1.5mm 3mm;border-radius:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .flogo img{display:block;max-height:40px;max-width:112px;width:auto;height:auto;object-fit:contain}
 #printsheet .ps-logo{display:block;max-height:14mm;max-width:40mm;width:auto;height:auto;object-fit:contain;margin:0 0 2mm}
 .big .p{background:var(--cta);border-color:var(--cta);color:#fff}
@@ -6226,7 +6228,7 @@ function fiche(d){
     </div></section>`:"";
   const def=store("addicto13.mail")||"";
   return `<header class="fh"><div class="col">
-      <div class="fhtop"><button class="backlink" type="button" data-close>← Résultats</button>${d.logo?`<span class="flogo"><img src="${esc(d.logo)}" alt="Logo de ${esc(d.o||d.n)}" decoding="async" onerror="this.parentNode.remove()"></span>`:""}</div>
+      <div class="fhtop"><button class="backlink" type="button" data-close>← Résultats</button>${d.logo?`<span class="flogo${/-clair\.\w+$/.test(d.logo)?" clair":""}"><img src="${esc(d.logo)}" alt="Logo de ${esc(d.o||d.n)}" decoding="async" onerror="this.parentNode.remove()"></span>`:""}</div>
       <div class="tags">${tagsHtml(d)}${d.sr?`<span class="prive">Sans rendez-vous</span>`:""}${d.scs?`<span class="prive">Sans couverture sociale</span>`:""}${d.v?`<span class="verify">À confirmer</span>`:""}${d.pub?"":`<span class="prive">Privé</span>`}${d.sec?`<span class="prive">${SECL[d.sec]}</span>`:""}</div>
       <h2 id="fh-title">${esc(d.n)}</h2>
       <div class="printonly">MAP · Marseille AddictoPsy · ${chkText(d).toLowerCase()} · ${esc(d.a)}</div>
@@ -6461,7 +6463,7 @@ function printSheet(d){
   const hrs=H?(H.semaine?J.map((j,i)=>{const sl=H.semaine[i+1]||[];return `<tr><td>${j}</td><td>${sl.length?sl.map(([a,b])=>fmtH(a)+"–"+fmtH(b)).join(", "):"fermé"}</td></tr>`;}).join(""):"")+(H.texte?`<tr><td colspan="2" class="pn">${esc(H.texte)}</td></tr>`:""):"";
   const tr=access(d).map(x=>`${x.lines.join("/")} ${esc(x.txt)}${x.min?` (${x.min} min à pied)`:""}`).join(" · ");
   const docs=d.docs||[],kd=keyDocs(d,4);
-  return `<div class="ps-head"><div class="ps-qr"><img src="${qrImg(ficheUrl(d),2)}" alt=""><span>Fiche en ligne</span></div>${d.logo?`<img class="ps-logo" src="${esc(d.logo)}" alt="">`:""}<div class="ps-tags">${d.t.map(t=>esc(L[t]||t)).join(" · ")}</div><h1>${esc(d.n)}</h1><div class="ps-org">${esc(d.o||"")}</div>
+  return `<div class="ps-head"><div class="ps-qr"><img src="${qrImg(ficheUrl(d),2)}" alt=""><span>Fiche en ligne</span></div>${d.logo?`<img class="ps-logo${/-clair\.\w+$/.test(d.logo)?" clair":""}" src="${esc(d.logo)}" alt="">`:""}<div class="ps-tags">${d.t.map(t=>esc(L[t]||t)).join(" · ")}</div><h1>${esc(d.n)}</h1><div class="ps-org">${esc(d.o||"")}</div>
     <div class="ps-addr"><b>${esc(d.a||"")}</b>${tr?`<br>Accès : ${tr}`:""}</div></div>
   ${(()=>{/* 1/12 : fiche courte (peu de rubriques) → contacts et horaires passent à gauche, pour ne pas laisser une colonne vide */
     const leftLen=(d.f||[]).join("").length+(d.der||[]).join("").length+(d.send||"").length+kd.length*200;PSHORT=leftLen<500;return "";})()}
@@ -6578,7 +6580,7 @@ function patientSheet(d,lg){
   const ph=d.c.filter(([l,v])=>telHref(v)&&!/fax/i.test(l+" "+v)).slice(0,3),em=d.c.filter(([l,v])=>/e-?mail|courriel/i.test(l)).slice(0,1);
   return `<div class="ps-pat" dir="${T.dir}" lang="${lg==="ary"?"ar":lg==="ary-lat"?"ary-Latn":lg}">
   <div class="ps-head"><div class="ps-qr"><img src="${qrImg(ficheUrl(d),2)}" alt=""><span>${T.online}</span></div>
-    ${d.logo?`<img class="ps-logo" src="${esc(d.logo)}" alt="">`:""}<h1 dir="auto">${esc(d.n)}</h1><div class="ps-org" dir="auto">${esc(d.o||"")}</div></div>
+    ${d.logo?`<img class="ps-logo${/-clair\.\w+$/.test(d.logo)?" clair":""}" src="${esc(d.logo)}" alt="">`:""}<h1 dir="auto">${esc(d.n)}</h1><div class="ps-org" dir="auto">${esc(d.o||"")}</div></div>
   <p class="ps-intro">${T.intro}</p>
   <div class="ps-cols"><div class="ps-left">
     <h2>${bi(T.addr,F.addr)}</h2><p class="ps-big" dir="ltr">${esc(d.a||"")}</p>

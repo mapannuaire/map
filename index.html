@@ -786,7 +786,7 @@ details.anim{overflow:hidden}
 .ps-cols{display:grid;grid-template-columns:1fr 95mm;column-gap:7mm;margin-top:4pt}
 .ps-url{font:8pt var(--mono);word-break:break-all;color:#333}
 #ps-map .minimap{margin:4pt 0 0;border:1px solid #999;border-radius:4pt;max-width:95mm}
-#ps-map .mmlink,#ps-map .leaflet-control-zoom{display:none!important}
+#ps-map .mmlink,#ps-map .leaflet-control-zoom,#ps-map .mmhome,#ps-map .mmpst{display:none!important}
 #ps-map .leaflet-tile-pane{filter:none!important}
 .ps-notes{margin-top:9pt;border:1.2pt solid #333;border-radius:4pt;padding:5pt 8pt 7pt;break-inside:avoid}
 .ps-nt{font:700 8pt var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#333;margin-bottom:8pt}
@@ -5970,6 +5970,11 @@ function miniReal(d){
   const hb=document.createElement("button");hb.type="button";hb.className="mmhome";hb.hidden=true;
   hb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Revenir au lieu</span>';
   hb.addEventListener("click",e=>{e.stopPropagation();home();});box.appendChild(hb);box._m=m;
+  /* 05/12 : à l'impression, la carte est recentrée sur le lieu (puce au centre, arrêts proches visibles), puis remise comme elle était */
+  box._center=()=>new Promise(res=>{if(!m._mapPane)return res();const v={c:m.getCenter(),z:m.getZoom()};box._back=()=>{try{m.setView(v.c,v.z,{animate:false});}catch(e){}};
+    try{m.invalidateSize(false);
+      if(pts.length>1)m.fitBounds(pts.flatMap(q=>[q,[2*g[0]-q[0],2*g[1]-q[1]]]),{padding:[18,18],maxZoom:16,animate:false});else m.setView(g,15,{animate:false});}catch(e){return res();}
+    let done=false;const fin=()=>{if(!done){done=true;res();}};t.once("load",fin);setTimeout(fin,1500);});
   const ps=document.createElement("div");ps.className="mmpst";ps.hidden=true;
   ps.innerHTML='<span class="tp"><i></i></span><button type="button" class="b" aria-label="Revenir au lieu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></button><span class="km"></span>';
   ["pointerdown","mousedown","touchstart","dblclick"].forEach(ev=>ps.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
@@ -6495,7 +6500,7 @@ async function ficheFile(d,fmt){
   const mm=fEl.querySelector(".minimap");
   if(mm){PR={mm,parent:mm.parentNode,next:mm.nextSibling};const w=mm.offsetWidth,h=mm.offsetHeight;document.getElementById("ps-map").appendChild(mm);mm.style.width=w+"px";mm.style.height=h+"px";}
   try{
-    await new Promise(r=>setTimeout(r,250));
+    await psCenter(mm);await new Promise(r=>setTimeout(r,250));
     /* html2canvas ne lit pas les couleurs modernes (color-mix…) : on les neutralise dans la copie */
     const fixColors=doc=>{const P=["color","backgroundColor","borderTopColor","borderRightColor","borderBottomColor","borderLeftColor","outlineColor","textDecorationColor","fill","stroke","boxShadow","caretColor","columnRuleColor"];
       const win=doc.defaultView;doc.querySelectorAll("#printsheet, #printsheet *").forEach(el=>{const cs=win.getComputedStyle(el);
@@ -6548,12 +6553,13 @@ function printFiche(d){
   const mm=fEl.querySelector(".minimap");
   if(mm){PR={mm,parent:mm.parentNode,next:mm.nextSibling};const w=mm.offsetWidth,h=mm.offsetHeight;document.getElementById("ps-map").appendChild(mm);mm.style.width=w+"px";mm.style.height=h+"px";}
   document.body.classList.add("printing");
+  psCenter(mm).then(()=>
   /* 28/11 : sur téléphone, window.print() rend la main tout de suite : on attend la fin réelle de l'impression avant de remettre la carte dans la fiche */
   setTimeout(()=>{let done=false;const t0=Date.now(),mq=matchMedia("print");
     const fin=()=>{if(done)return;done=true;removeEventListener("afterprint",fin);document.removeEventListener("pointerdown",late,true);if(mq.removeEventListener)mq.removeEventListener("change",onmq);printDone();};
     const onmq=e=>{if(!e.matches)setTimeout(fin,150);},late=()=>{if(Date.now()-t0>1500)fin();};
     addEventListener("afterprint",fin);if(mq.addEventListener)mq.addEventListener("change",onmq);document.addEventListener("pointerdown",late,true);setTimeout(fin,120000);
-    try{window.print();}catch(e){fin();}},350);
+    try{window.print();}catch(e){fin();}},350));
 }
 
 /* ---------- 18/11 : feuille à remettre à la personne, en plusieurs langues ---------- */
@@ -6646,13 +6652,14 @@ function printList(){printDone();
   document.body.appendChild(sh);document.body.classList.add("printing");if(typeof track==="function")track("impression","liste:"+ids.length);
   setTimeout(()=>{try{window.print();}catch(_){printDone();}},250);}
 document.addEventListener("click",e=>{if(e.target.closest("[data-printlist]"))printList();});
+function psCenter(mm){const b=mm&&mm.querySelector(".mmreal");return b&&b._center?b._center():Promise.resolve();}
 function printDone(){
-  if(PR){PR.mm.style.width="";PR.mm.style.height="";PR.parent.insertBefore(PR.mm,PR.next);PR=null;}
+  if(PR){const b=PR.mm.querySelector(".mmreal");if(b&&b._back){b._back();b._back=null;}PR.mm.style.width="";PR.mm.style.height="";PR.parent.insertBefore(PR.mm,PR.next);PR=null;}
   const sh=document.getElementById("printsheet");if(sh)sh.remove();document.body.classList.remove("printing");
 }
 window.addEventListener("afterprint",()=>{if(document.body.classList.contains("printing"))setTimeout(printDone,100);});
 /* impression lancée par le navigateur (menu) sur une fiche ouverte */
-window.addEventListener("beforeprint",()=>{if(!document.body.classList.contains("printing")&&!fEl.hidden&&fEl.dataset.id){const d=D.find(x=>x.id===fEl.dataset.id);if(d){const sh=document.createElement("div");sh.id="printsheet";sh.innerHTML=PLANG==="pro"?printSheet(d):patientSheet(d,PLANG);document.body.appendChild(sh);if(PLANG==="pro"&&(d.c||[]).length+(d.docs||[]).length*2>12)sh.classList.add("ps-dense");const mm=fEl.querySelector(".minimap");if(mm){PR={mm,parent:mm.parentNode,next:mm.nextSibling};const w=mm.offsetWidth,h=mm.offsetHeight;document.getElementById("ps-map").appendChild(mm);mm.style.width=w+"px";mm.style.height=h+"px";}document.body.classList.add("printing");}}});
+window.addEventListener("beforeprint",()=>{if(!document.body.classList.contains("printing")&&!fEl.hidden&&fEl.dataset.id){const d=D.find(x=>x.id===fEl.dataset.id);if(d){const sh=document.createElement("div");sh.id="printsheet";sh.innerHTML=PLANG==="pro"?printSheet(d):patientSheet(d,PLANG);document.body.appendChild(sh);if(PLANG==="pro"&&(d.c||[]).length+(d.docs||[]).length*2>12)sh.classList.add("ps-dense");const mm=fEl.querySelector(".minimap");if(mm){PR={mm,parent:mm.parentNode,next:mm.nextSibling};const w=mm.offsetWidth,h=mm.offsetHeight;document.getElementById("ps-map").appendChild(mm);mm.style.width=w+"px";mm.style.height=h+"px";psCenter(mm);}document.body.classList.add("printing");}}});
 function copy(text,btn,el){
   if(!btn.dataset.label)btn.dataset.label=btn.textContent;
   const label=btn.dataset.label;

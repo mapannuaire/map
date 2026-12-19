@@ -5490,6 +5490,7 @@ const COMSUB=[["ct","Communauté thérapeutique · médico-social, CSAPA"],["lav
 const comSubLabel=k=>(COMSUB.find(x=>x[0]===k)||[])[1]||"";
 const FAM={
   specialise:{label:"Consultations spécialisées",ask:"Quel public ou quel besoin ?",types:["specialise"],subs:SPECSUB,subOf:d=>d.sub,all:"Toutes les consultations spécialisées"},
+  rehab:{label:"Réhabilitation",ask:"Quel type de dispositif ?",types:["rehab"],subs:[["rps","Équipes de réhabilitation psychosociale"],["ret","Dispositifs orientés rétablissement"]],subOf:d=>d.sub||"ret",all:"Tous les dispositifs de réhabilitation"},
   hospit:{label:"Hospitalisation",ask:"Quel type d'hospitalisation ?",types:["hospit","clinique"],subs:[["hospit","Hôpital public, selon le secteur"],["clinique","Clinique privée"]],subOf:d=>d.t[0],all:"Les deux : public et privé"}};
 const famTypes=k=>FAM[k]?FAM[k].types:[k];
 /* Hôpital public de rattachement selon le secteur */
@@ -6796,7 +6797,7 @@ document.querySelectorAll(".modetabs").forEach(t=>t.addEventListener("click",e=>
   try{history.replaceState({i:stack.length,e:v},"","#"+v);}catch(_){}}));
 
 /* ---------- Recherche dans tout l'annuaire ---------- */
-const nrm=s=>String(s??"").replace(/ᵉ/g,"e").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const nrm=s=>String(s??"").replace(/ᵉ/g,"e").replace(/[’‘`´]/g,"'").replace(/œ/gi,"oe").replace(/æ/gi,"ae").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const TYPEWORDS={cure:"cure sevrage hospitalisation",postcure:"post-cure postcure ssr smr",hdj:"hopital de jour hdj",resid:"hebergement appartement therapeutique residentiel",csapa:"csapa",hosp:"consultation hopital elsa",spec:"jeunes consommateurs cjc parents",amob:"equipe mobile",rdr:"reduction des risques caarud rdr",liberal:"medecin liberal generaliste",cmp:"cmp centre medico-psychologique psychiatrie secteur",urg:"urgences psychiatriques crise",mob:"equipe mobile rue precarite",entraide:"entraide alcooliques anonymes narcotiques vie libre groupe de parole",hdjpsy:"hopital de jour cattp psychiatrie",rehab:"rehabilitation remediation cognitive retablissement",specialise:"consultation specialisee centre expert psychotrauma tca perinatalite autisme tdah",clinique:"clinique psychiatrique privee",consult:"consultation psychotherapie psychologue",gem:"gem groupe d'entraide mutuelle",famille:"familles usagers unafam",repit:"repit alternative hospitalisation",logement:"logement samsah savs residence accueil chez soi",insertion:"insertion emploi esat",ecoute:"ecoute telephone ligne",droits:"droits mdph clsm",hospit:"hospitalisation temps plein admission soins sans consentement sdt sdre"};
 /* Synonymes cliniques : un mot tapé cherche aussi ses équivalents (sans accents, en minuscules) */
 const SYN=[
@@ -6828,7 +6829,7 @@ const qAlts=w=>{const st=w.length>3?w.replace(/(aux|s|x)$/,m=>m==="aux"?"al":"")
 /* Mots courts (≤ 4 lettres) : mot entier, pour que « jeu » ne trouve pas « jeudi » */
 const RXC=new Map();
 const hasAlt=(txt,a)=>{if(a.length>4||a.includes(" "))return txt.includes(a);let r=RXC.get(a);if(!r){r=new RegExp("(^|[^a-z0-9])"+a.replace(/[^a-z0-9]/g,"")+"[sx]?(?![a-z0-9])");RXC.set(a,r);}return r.test(txt);};
-const qWords=q=>nrm(q).trim().split(/\s+/).filter(Boolean).map(w=>{const alts=qAlts(w),g=alts.map(a=>SYNMAP.get(a)).find(Boolean);return{w,alts,types:g?PRODTYPES[g[0]]||null:null};});
+const qWords=q=>nrm(q).trim().split(/[\s']+/).filter(w=>w&&(w.length>1||/\d/.test(w))).map(w=>{const alts=qAlts(w),g=alts.map(a=>SYNMAP.get(a)).find(Boolean);return{w,alts,types:g?PRODTYPES[g[0]]||null:null};});
 const qHit=(d,ix,{alts,types})=>alts.some(a=>hasAlt(ix.all,a))||!!(types&&d.t.some(t=>types.includes(t)));
 const zone=d=>{const k=kmOf(d);return k===0?0:k<45?1:2;};
 const SEARCHIDX=new Map();

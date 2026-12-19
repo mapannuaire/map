@@ -587,6 +587,12 @@ a.card{color:inherit;text-decoration:none}
 .mailbox .mailrow{display:grid;gap:var(--sp-2);border-top:1px solid var(--line);padding-top:var(--sp-3)}
 .mailbox .mlabel{font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
 .shnote{margin:0 0 var(--sp-2);font-size:var(--fs-sm)}
+.shseg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;background:var(--sunk);margin:2px 0 12px}
+.shseg button{border:0;border-radius:9px;min-height:42px;padding:6px 8px;font:500 var(--fs-sm)/1.2 inherit;background:transparent;color:inherit;opacity:.72;cursor:pointer}
+.shseg button[aria-selected="true"]{background:var(--surface);opacity:1;font-weight:700;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.shseg button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.shpdf{margin:0 0 10px;font-size:var(--fs-sm)}
+#sharesheet .shgrid .shwide{grid-column:1/-1}
 .mailbox details.more{border-top:1px solid var(--line);padding-top:var(--sp-2)}
 .mailbox details.more>.shgrid{margin:var(--sp-2) 0}
 .mailbox details.more>summary{border:0;background:none;padding:var(--sp-2) 0;min-height:44px}
@@ -2093,16 +2099,29 @@ h1,h2,h3{text-wrap:balance}
   <div class="isheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
     <div class="grab"></div>
     <h2 id="sh-title">Envoyer la fiche</h2>
-    <pre class="shpre" id="sh-preview" tabindex="0" aria-label="Aperçu du message"></pre>
-    <div class="shgrid">
-      <a class="btn primary" id="sh-sms" href="#">SMS</a>
-      <a class="btn primary" id="sh-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
-      <button type="button" class="btn" id="sh-native">Autres applis…</button>
-      <button type="button" class="btn" id="sh-copy">Copier le texte</button>
-      <button type="button" class="btn" data-shfile="pdf">Fiche en PDF</button>
-      <button type="button" class="btn" data-shfile="jpg">Fiche en image</button>
+    <div class="shseg" role="tablist" aria-label="Que voulez-vous envoyer ?">
+      <button type="button" role="tab" id="shk-txt" aria-selected="true" aria-controls="shv-txt">Message texte</button>
+      <button type="button" role="tab" id="shk-pdf" aria-selected="false" aria-controls="shv-pdf">Fiche PDF avec plan</button>
     </div>
-    <p class="note shnote">PDF ou image : la fiche avec la carte, à joindre à un message.</p>
+    <div id="shv-txt" role="tabpanel" aria-labelledby="shk-txt">
+      <pre class="shpre" id="sh-preview" tabindex="0" aria-label="Aperçu du message"></pre>
+      <div class="shgrid">
+        <a class="btn primary" id="sh-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn primary" id="sh-sms" href="#">SMS</a>
+        <button type="button" class="btn" id="sh-copy">Copier le texte</button>
+        <button type="button" class="btn" id="sh-native">Autres applis…</button>
+      </div>
+      <p class="note shnote">Le texte seul : léger, lisible sur tous les téléphones.</p>
+    </div>
+    <div id="shv-pdf" role="tabpanel" aria-labelledby="shk-pdf" hidden>
+      <p class="shpdf">Une page : coordonnées, horaires, plan et QR code vers la fiche.</p>
+      <div class="shgrid">
+        <button type="button" class="btn primary shwide" data-shfile="pdf" id="sh-pdfsend">Envoyer le PDF (WhatsApp, e-mail…)</button>
+        <button type="button" class="btn" data-shfile="pdf" data-dl="1">Télécharger</button>
+        <button type="button" class="btn" data-shfile="jpg">En image</button>
+      </div>
+      <p class="note shnote">À joindre quand la personne a besoin du plan.</p>
+    </div>
     <button type="button" class="btn" data-closeshare style="width:100%">Fermer</button>
   </div>
 </div>
@@ -6427,9 +6446,12 @@ function shareFiche(d){
   document.getElementById("sh-sms").href="sms:"+(IOS?"&":"?")+"body="+encodeURIComponent(shText);
   document.getElementById("sh-wa").href="https://wa.me/?text="+encodeURIComponent(shText);
   document.getElementById("sh-native").hidden=!navigator.share;
+  shTab("txt");
+  if(!(navigator.canShare&&navigator.canShare({files:[new File([""],"x.pdf",{type:"application/pdf"})]})))document.getElementById("sh-pdfsend").textContent="Envoyer le PDF";
   shEl.hidden=false;
 }
 function closeShare(){shEl.hidden=true;}
+function shTab(k){["txt","pdf"].forEach(x=>{document.getElementById("shk-"+x).setAttribute("aria-selected",x===k);document.getElementById("shv-"+x).hidden=x!==k;});}
 /* 29/11 : petite confirmation avec une coche qui se dessine */
 function undoToast(msg,undo){let t=document.getElementById("undotoast");if(!t){t=document.createElement("div");t.id="undotoast";t.setAttribute("role","status");document.body.appendChild(t);}
   t.innerHTML=`<span>${esc(msg)}</span><button type="button">Annuler</button>`;t.querySelector("button").onclick=()=>{undo();t.classList.remove("on");};
@@ -6438,10 +6460,11 @@ function okToast(msg){let t=document.getElementById("oktoast");if(!t){t=document
   t.innerHTML='<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg><span></span>';t.querySelector("span").textContent=msg;t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2200);}
 shEl.addEventListener("click",e=>{
   if(e.target===shEl||e.target.closest("[data-closeshare]"))return closeShare();
+  const tk=e.target.closest(".shseg [role=tab]");if(tk)return shTab(tk.id.slice(4));
   if(e.target.closest("#sh-native")){navigator.share({text:shText}).then(()=>{closeShare();okToast("Fiche partagée");},()=>{});return;}
   const c=e.target.closest("#sh-copy");if(c)return copy(shText,c);
   if(e.target.closest("#sh-sms,#sh-wa")){okToast(e.target.closest("#sh-sms")?"Message prêt dans SMS":"Message prêt dans WhatsApp");if(typeof track==="function")track("partage",e.target.closest("#sh-sms")?"sms":"whatsapp");setTimeout(closeShare,300);}
-  const sf=e.target.closest("[data-shfile]");if(sf){const d=D.find(x=>x.id===fEl.dataset.id),ml=d&&document.getElementById("mlang-"+d.id);MLANG=ml?ml.value:"pro";if(d)sendFiche(d,sf.dataset.shfile,sf);}
+  const sf=e.target.closest("[data-shfile]");if(sf){const d=D.find(x=>x.id===fEl.dataset.id),ml=d&&document.getElementById("mlang-"+d.id);MLANG=ml?ml.value:"pro";if(d)sendFiche(d,sf.dataset.shfile,sf,!!sf.dataset.dl);}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!shEl.hidden)closeShare();});
 /* Liens tel:, sms:, mailto: : dans un affichage intégré (iframe), on les ouvre via une nouvelle fenêtre,
@@ -6527,7 +6550,7 @@ async function ficheFile(d,fmt){
     return new File([pdf.output("blob")],name+".pdf",{type:"application/pdf"});
   }finally{printDone();}
 }
-async function sendFiche(d,fmt,btn){
+async function sendFiche(d,fmt,btn,dl){
   /* 29/11 : petite animation d'attente pendant la fabrication du fichier (tourne même si la page est occupée) */
   const old=btn.innerHTML,fill=btn.matches(".mailbox .btn,#sharesheet .shgrid .btn");btn.disabled=true;btn.setAttribute("aria-busy","true");
   if(fill){btn.classList.add("fprog");btn.innerHTML='<span>Préparation…</span>';}
@@ -6536,7 +6559,7 @@ async function sendFiche(d,fmt,btn){
   try{
     const f=await ficheFile(d,fmt);btn.classList.remove("busy");
     if(fill){btn.classList.add("fdone");btn.innerHTML='<span>Prêt</span>';await new Promise(r=>setTimeout(r,260));}
-    if(navigator.canShare&&navigator.canShare({files:[f]})){
+    if(!dl&&navigator.canShare&&navigator.canShare({files:[f]})){
       try{await navigator.share({files:[f],title:d.n,text:d.n+" – "+(d.a||"")});}catch(e){if(e&&e.name!=="AbortError")throw e;}
     }else{
       /* pas de partage de fichiers (ordinateur) : on télécharge, à joindre ensuite au mail */

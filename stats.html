@@ -112,6 +112,9 @@ function paint(d){
   two.append(list("Fiches les plus consultées",d.fiches,x=>names[x.cle]||x.cle));
   two.append(list("Catégories et filtres utilisés",d.categories,x=>CAT[x.cle]||x.cle));
   two.append(list("Recherches sans résultat",d.recherches_vides,x=>"« "+x.cle+" »"));
+  const OK=E.appel_ok||0,KO=E.appel_ko||0;
+  two.append(list("Secteurs CMP touchés sur la carte",d.secteurs,x=>x.cle==="Valvert"?"CH Valvert (Allauch, Plan-de-Cuques)":"Secteur "+x.cle));
+  two.append(list("« L'appel a abouti ? »",[["Oui",OK],["Non",KO]].filter(x=>x[1]).map(([cle,n])=>({cle,n})),x=>x.cle));
   two.append(list("Fiches données",d.partages,x=>({impression:"Impression",partage:"Message",appel:"Appel"}[x.evenement]||x.evenement)+(x.cle&&!/^[a-z0-9-]{12,}$/.test(x.cle)?" · "+x.cle:"")));
   main.append(two);
   const ms=el("section","card");ms.append(el("h2",null,"Messages reçus ("+(d.messages||[]).length+")"));
@@ -120,7 +123,7 @@ function paint(d){
     meta.append(el("span","tag",TYPES[m.type]||m.type),document.createTextNode(new Date(m.date).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})+(m.fiche?" · "+m.fiche:"")+(m.motif?" · "+({numero:"Numéro faux",adresse:"Adresse",horaires:"Horaires",ferme:"Fermé ou déménagé",admission:"Conditions d'admission",photo:"Photo ou plaquette",autre:"Autre"}[m.motif]||m.motif):"")+(m.fichiers?" · "+m.fichiers+" fichier(s)":"")+(m.traite?" · traité":"")));
     b.append(meta,el("p",null,m.commentaire||""));if(m.contact)b.append(el("div","meta","Contact : "+m.contact));ms.append(b);});
   main.append(ms);
-  main.append(el("p","note","Compteurs anonymes, sans cookie. Pièces jointes : Supabase › Storage › map-fichiers."));
+  main.append(el("p","note","Compteurs anonymes, sans cookie. Les périodes d'essais techniques sont écartées des chiffres, sans être effacées. Pièces jointes : Supabase › Storage › map-fichiers."));
 }
 document.querySelector(".per").addEventListener("click",e=>{const b=e.target.closest("[data-j]");if(!b)return;jours=+b.dataset.j;document.querySelectorAll(".per button").forEach(x=>x.setAttribute("aria-pressed",x===b));load();});
 load();

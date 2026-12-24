@@ -7624,7 +7624,8 @@ window.addEventListener("popstate",e=>{
 document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",back));
 /* 28/11 : déclarés avant le démarrage, sinon un lien direct #fiche-… plantait (track appelé trop tôt) */
 const SUPA_URL="https://jnbkxoxcxpwgahzeitid.supabase.co",SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpuYmt4b3hjeHB3Z2FoemVpdGlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjE4MTcsImV4cCI6MjExMDU5NzgxN30.jnyJuE_2gq6Bnp2Rh45O01pqb8wr3dwFm4Rlblev0Nc";
-const ONLINE_APP=/^https?:$/.test(location.protocol)&&!EMBED;
+/* les essais en local ne sont jamais comptés */
+const ONLINE_APP=/^https?:$/.test(location.protocol)&&!EMBED&&!/^(localhost|127\.|0\.0\.0\.0|\[::1\]|192\.168\.|10\.)/.test(location.hostname);
 const STANDALONE=(()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(_){return false}})();
 (()=>{const h=(location.hash||"").slice(1);
   const hd=h.startsWith("fiche-")&&D.find(d=>d.id===h.slice(6));
@@ -7783,7 +7784,7 @@ function track(ev,cle,mode){
 }
 try{if(!sessionStorage.getItem("map-open")){sessionStorage.setItem("map-open","1");track("ouverture");}}catch(_){track("ouverture");}
 document.addEventListener("click",e=>{
-  const op=e.target.closest(".op[data-k]");if(op)track("categorie",op.dataset.k);
+  const op=e.target.closest(".op[data-k],#p-more .op[data-only]");if(op)track("categorie",op.dataset.k||op.dataset.only);
   const tel=e.target.closest('a[href^="tel:"]');if(tel)track("appel",(!fEl.hidden&&fEl.dataset.id)||tel.getAttribute("href").slice(4));
   const sh=e.target.closest("[data-share]");if(sh)track("partage",fEl.dataset.id||"");
   /* 3/12 : on note l'appel pour demander, au retour dans MAP, s'il a abouti */

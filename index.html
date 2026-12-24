@@ -7170,13 +7170,15 @@ function parseSect(raw){
   if(arr){
     /* « csapa 13007 » cherche un CSAPA, pas un CMP : la carte du secteur ne s'affiche que si rien d'autre n'est demandé */
     const psyw=/\b(cmp|secteur|psy)/.test(qKey(raw));
-    if(rest.length&&!psyw)return null;
+    const k0=qKey(raw),street=k0.length>=8&&STREETRX.test(k0)&&rest.some(w=>w.length>2&&!STREETRX.test(w));
+    if(rest.length&&!psyw&&!street)return null;
     /* en addictologie, la carte du secteur n'apparaît que si on parle de CMP ou de secteur */
     if(S.mode!=="psy"&&!psyw)return null;
+    if(street)return {addr:true,q:raw.replace(/^\s*(cmp|secteur)\s+/i,"").trim()};
     return {arr,sub,src,place};
   }
   const k=qKey(raw);
-  if(k.length>=8&&STREETRX.test(k)&&/[a-z]{3,}/.test(k.replace(STREETRX,"")))return {addr:true,q:raw.trim()};
+  if(k.length>=8&&STREETRX.test(k)&&/[a-z]{3,}/.test(k.replace(STREETRX,"")))return {addr:true,q:raw.replace(/^\s*(cmp|secteur)\s+/i,"").trim()};
   return null;
 }
 /* Adresse → arrondissement : Base Adresse Nationale (service public de l'IGN), seulement l'adresse tapée */

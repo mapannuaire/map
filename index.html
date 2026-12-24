@@ -1906,6 +1906,89 @@ html[data-nav="fwd"] .view:not([hidden]) main{animation-duration:.3s!important}}
 @media (min-width:900px),(max-height:520px){#fmap{display:none}}
 @media print{#fmap,#phbig{display:none!important}}
 @media (prefers-reduced-motion:reduce){.big .fav .stw .full,#fmap,#fmap.on,#phbig p{transition:none}.big .fav.just .stw,.minehead .mn.up,.mineitem.new,#fmap .lpin{animation:none}}
+
+/* 24/12 : deuxième critique, tour complet des écrans */
+:root:not([data-theme="dark"]){--sunk:#e8edf3;--line:#d8e0e8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){--sunk:#1c2c37;--line:#2a3c48}}
+.view :is(h1,h2)[tabindex="-1"]:focus-visible,.isheet h2[tabindex="-1"]:focus-visible{outline:none}
+.gi{width:18px;height:18px;flex:none;display:block}
+.chev .gi{width:20px;height:20px}.srcdet .chev{display:inline-grid;vertical-align:middle}
+.pill .gi{width:16px;height:16px}#modify{display:inline-flex;align-items:center;gap:6px}
+.eyebrow .newsbtn{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%}
+.eyebrow .newsbtn .gi{width:19px;height:19px}
+.alllink{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-block:0}
+.alllink .gi{width:17px;height:17px}
+/* installer : action secondaire, elle ne concurrence plus le choix principal */
+.installbtn{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+/* urgences */
+.urgline{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin:0 0 var(--sp-3)}
+.urgline a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;padding:0 8px;line-height:1.2;border-radius:var(--r-md);background:color-mix(in srgb,var(--bad) 8%,var(--surface));color:var(--fg);font-size:var(--fs-sm);font-weight:500;text-decoration:none;white-space:nowrap}
+.urgline a b{color:var(--bad);font-size:var(--fs-lg);font-weight:700}
+/* pavés de l'accueil : les titres commencent à la même hauteur */
+.opts .op{align-items:start}.opts .op em{align-self:center}.opts .op .tx{align-self:start}
+.opts .op[aria-pressed="true"] em::before{content:none}
+/* fiches de liste */
+.card,.scard{border-left:0;border-radius:var(--r-lg)}
+.sublist button{border-left:1px solid var(--line)}
+.sublist button b{display:flex;align-items:center;gap:8px}.sublist button b::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.card .cline{display:flex;align-items:center;gap:var(--sp-2);min-height:20px}
+.card .cline .where{margin-left:0;max-width:none;font:500 var(--fs-sm) var(--body)}
+.card .cline .open~.where{margin-left:auto}
+.scard mark{color:var(--fg)}
+/* résultats sur téléphone : la première fiche arrive plus tôt */
+@media (max-width:899px){.chips.one{display:none}.filt{background:var(--surface)}}
+.empty{border:1px solid var(--line);color:var(--fg)}.empty p{margin:0 0 var(--sp-3)}.emb{display:grid;gap:var(--sp-2)}.emb .btn{justify-content:center;text-align:center}
+/* recherche */
+#sqclear{position:relative}#sqclear::before{content:"";position:absolute;inset:-8px}
+.sectlink{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--sp-3);width:100%;min-height:56px;margin:0 0 var(--sp-3);padding:var(--sp-2) var(--sp-3);border:0;border-radius:var(--r-lg);background:color-mix(in srgb,var(--t-cmp) 10%,var(--surface));color:var(--fg);text-align:left}
+.sectlink svg{width:22px;height:22px;color:var(--t-cmp)}.sectlink small{display:block;color:var(--muted);font-size:var(--fs-sm)}
+:is(.qsub,.ptypes) a[href^="tel:"]{display:inline-block;padding:11px 0;margin:-11px 0;white-space:nowrap}
+/* carte : zone à toucher plus large que le numéro */
+.lpin,.lclu{position:relative}#lmap .lpin::before,#lmap .lclu::before{content:"";position:absolute;inset:-8px;border-radius:50%}
+/* fiche */
+.minimap>.mmlink{position:static;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:0;border-top:1px solid var(--line);box-shadow:none;padding:0 var(--sp-3)}
+.minimap .leaflet-control-zoom a{width:40px!important;height:40px!important;line-height:40px!important}
+.big .il,.big .btn small{font-size:var(--fs-xs)!important}
+.crow .v.em{font-family:var(--body);overflow-wrap:break-word;word-break:normal}
+.chk{border:0;background:var(--sunk);font-family:var(--body)}
+.arcamail{font-size:var(--fs-sm);color:var(--accent);display:inline-block;padding:12px 0;margin:-8px 0}
+.arca .arcanum{font-family:var(--body);font-variant-numeric:tabular-nums}
+.hint .linkbtn{display:inline;min-height:0;position:relative;line-height:inherit}.hint .linkbtn::after{content:"";position:absolute;inset:-12px -6px}
+.copy{min-height:44px}
+#bubble .bl,.bubble small{font-size:var(--fs-xs)}
+.urgline{margin:10px 0 var(--sp-3)}
+.urgline a{background:var(--surface);box-shadow:0 2px 6px -2px rgb(10 30 45/.18)}
+.sublist button b{display:inline-flex}
+.verify,.prive{font:600 var(--fs-xs)/1.5 var(--body);text-transform:none;letter-spacing:0}
+.chk{background:var(--surface);border:1px solid var(--line);padding:var(--sp-2) var(--sp-3);gap:0 var(--sp-3)}
+.eyebrow .infobtn .gi{width:22px;height:22px;stroke-width:2.4}
+.installbtn svg{color:var(--accent)}
+.minimap{padding-bottom:0}.minimap .mmreal{bottom:47px;height:auto}
+.minimap>.mmlink{position:relative;right:auto;bottom:auto;z-index:500}
+/* ordinateur */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  html.dock #dsq.fixed{left:216px;transform:none;width:calc(100vw - min(600px,44vw) - 360px)}
+  .listtools{padding:0 var(--sp-4);margin-top:var(--sp-2)}
+  .chips{padding-inline:max(var(--sp-4),calc((100% - 1240px)/2 + var(--sp-4)))}
+}
+@media (min-width:1024px) and (max-width:1199px) and (hover:hover) and (pointer:fine){html.dock #dsq.fixed{display:none}}
+@media (min-width:900px){.chips.one{display:none}.filt{background:var(--surface)}
+  .minimap{display:flex;flex-direction:column}.minimap>.mmsvg{flex:1;min-height:0}.minimap>.mmsvg svg{height:100%;min-height:200px}.minimap>.mmlink{flex:none}}
+.mapwrap:has(.mapbox.real) .legend span:last-child{display:none}
+.filt-l{font:600 var(--fs-sm)/1 var(--body);letter-spacing:0;text-transform:none}
+/* sombre : textes sur couleur */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--line:#2a3c48}
+ :root:not([data-theme="light"]) :is(.transit,.stlab) i.M2{background:#c92530}:root:not([data-theme="light"]) .transit i:not([class]),:root:not([data-theme="light"]) .transit i.bus{color:#0f1a22}
+ :root:not([data-theme="light"]) .leaflet-bar a{background:var(--surface);color:var(--fg);border-color:var(--line)}
+ :root:not([data-theme="light"]) .leaflet-control-attribution{background:rgb(23 37 47/.85);color:var(--muted)}:root:not([data-theme="light"]) .leaflet-control-attribution a{color:var(--accent)}
+ :root:not([data-theme="light"]) .bubble.rad .rit:not(.rtel){color:#0b1c26}:root:not([data-theme="light"]) .replab span{color:var(--bad)!important}}
+:root[data-theme="dark"] :is(.transit,.stlab) i.M2{background:#c92530}:root[data-theme="dark"] .transit i:not([class]),:root[data-theme="dark"] .transit i.bus{color:#0f1a22}
+:root[data-theme="dark"] .leaflet-bar a{background:var(--surface);color:var(--fg);border-color:var(--line)}
+:root[data-theme="dark"] .leaflet-control-attribution{background:rgb(23 37 47/.85);color:var(--muted)}:root[data-theme="dark"] .leaflet-control-attribution a{color:var(--accent)}
+.opts .op[aria-pressed="true"] em{background:none;color:var(--fg);padding:0}
+.bubble.rad .rit{font-size:12px}
+.chev{width:18px;height:18px;display:block;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.dock #countsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
 </style>
 </head>
 <body>
@@ -1915,7 +1998,7 @@ html[data-nav="fwd"] .view:not([hidden]) main{animation-duration:.3s!important}}
   <header class="hero">
     <div class="col">
       <button class="backlink" type="button" data-back data-ifhist hidden>← Retour</button>
-      <div class="eyebrow"><span class="brand"><svg class="brandmark" viewBox="70 38 462 512" aria-hidden="true"><circle cx="356" cy="153" r="65" fill="#f5b91d"/><path d="M80 292 Q155 235 211 229 L244 197 L264 197 L264 170 L281 156 L299 171 L299 201 L331 196 L331 135 Q331 126 340 126 L340 94 Q340 83 347 76 Q354 70 347 63 Q340 55 349 49 Q361 45 365 58 Q369 66 361 73 Q370 86 370 96 L370 126 Q379 127 379 136 L379 195 L406 198 Q421 211 430 225 Q475 236 522 274 L522 332 Q415 308 316 336 Q200 291 80 355Z" fill="#f5f5f7"/><path d="M80 365 Q170 321 261 350 L317 412 Q208 387 121 461 Q94 437 80 412Z" fill="#1e6fb8"/><path d="M129 473 Q227 401 317 429 Q419 361 522 353 L522 459 Q469 511 374 512 L178 512Z" fill="#7a3a6e"/><path d="M316 315 C265 315 228 353 228 403 C228 447 283 503 316 543 C349 503 404 447 404 403 C404 353 367 315 316 315Z" fill="#7a3a6e" stroke="white" stroke-width="17" stroke-linejoin="round"/><circle cx="316" cy="399" r="36" fill="white"/></svg><span style="overflow:hidden;text-overflow:ellipsis"><b>MAP</b><span class="brandlong"> · Marseille AddictoPsy</span></span></span><button type="button" class="newsbtn themebtn" data-theme-toggle aria-label="Thème">Auto</button><button type="button" class="newsbtn infobtn" data-info aria-label="Informations, nouveautés et contact">i</button></div>
+      <div class="eyebrow"><span class="brand"><svg class="brandmark" viewBox="70 38 462 512" aria-hidden="true"><circle cx="356" cy="153" r="65" fill="#f5b91d"/><path d="M80 292 Q155 235 211 229 L244 197 L264 197 L264 170 L281 156 L299 171 L299 201 L331 196 L331 135 Q331 126 340 126 L340 94 Q340 83 347 76 Q354 70 347 63 Q340 55 349 49 Q361 45 365 58 Q369 66 361 73 Q370 86 370 96 L370 126 Q379 127 379 136 L379 195 L406 198 Q421 211 430 225 Q475 236 522 274 L522 332 Q415 308 316 336 Q200 291 80 355Z" fill="#f5f5f7"/><path d="M80 365 Q170 321 261 350 L317 412 Q208 387 121 461 Q94 437 80 412Z" fill="#1e6fb8"/><path d="M129 473 Q227 401 317 429 Q419 361 522 353 L522 459 Q469 511 374 512 L178 512Z" fill="#7a3a6e"/><path d="M316 315 C265 315 228 353 228 403 C228 447 283 503 316 543 C349 503 404 447 404 403 C404 353 367 315 316 315Z" fill="#7a3a6e" stroke="white" stroke-width="17" stroke-linejoin="round"/><circle cx="316" cy="399" r="36" fill="white"/></svg><span style="overflow:hidden;text-overflow:ellipsis"><b>MAP</b><span class="brandlong"> · Marseille AddictoPsy</span></span></span><button type="button" class="newsbtn themebtn" data-theme-toggle aria-label="Thème">Auto</button><button type="button" class="newsbtn infobtn" data-info aria-label="Informations, nouveautés et contact"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v6"/><path d="M12 7.2v.1"/></svg></button></div>
       <button class="searchopen" type="button" data-search><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Rechercher un lieu, un nom…</button>
       <div class="modetabs" role="tablist" aria-label="Domaine">
         <button type="button" role="tab" data-mode="addicto">Addictologie</button>
@@ -1926,17 +2009,17 @@ html[data-nav="fwd"] .view:not([hidden]) main{animation-duration:.3s!important}}
   </header>
   <main class="col qpad">
     <h1 class="sr-only">Orienter en addictologie à Marseille</h1>
-    <p class="urgline">Urgence vitale : <a href="tel:15">15</a> · Idées suicidaires : <a href="tel:3114">3114</a></p>
+    <p class="urgline"><a href="tel:15"><b>15</b>Urgence vitale</a><a href="tel:3114"><b>3114</b>Idées suicidaires</a></p>
     <div class="opts" id="opts"></div>
     <section class="mine" data-mine hidden></section>
     <button class="alllink" type="button" id="seeall">Tout voir, sans filtre →</button>
-    <button class="alllink" type="button" data-suggest style="margin-top:-6px">＋ Proposer un nouveau lieu</button>
+    <button class="alllink" type="button" data-suggest><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Proposer un nouveau lieu</button>
     <button class="installbtn" type="button" data-install><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/></svg>Installer sur mon téléphone</button>
     <div class="arca">
       <b>Un doute sur l'orientation ? ARCA-Sud</b>
       <span>Appui régional à l'orientation, pour les équipes de soins, les personnes concernées et leurs proches.</span>
       <a class="arcanum" href="tel:+33488926888">04 88 92 68 88</a>
-      <span class="mono" style="font-size:12.5px">contact@arca-sud.fr</span>
+      <a class="arcamail" href="mailto:contact@arca-sud.fr">contact@arca-sud.fr</a>
     </div>
   </main>
   <div class="bottombar" role="region" aria-label="Suite"><div class="col">
@@ -1949,7 +2032,7 @@ html[data-nav="fwd"] .view:not([hidden]) main{animation-duration:.3s!important}}
   <header class="hero">
     <div class="col">
       <button class="backlink" type="button" data-back data-ifhist hidden>← Retour</button>
-      <div class="eyebrow"><span class="brand"><svg class="brandmark" viewBox="70 38 462 512" aria-hidden="true"><circle cx="356" cy="153" r="65" fill="#f5b91d"/><path d="M80 292 Q155 235 211 229 L244 197 L264 197 L264 170 L281 156 L299 171 L299 201 L331 196 L331 135 Q331 126 340 126 L340 94 Q340 83 347 76 Q354 70 347 63 Q340 55 349 49 Q361 45 365 58 Q369 66 361 73 Q370 86 370 96 L370 126 Q379 127 379 136 L379 195 L406 198 Q421 211 430 225 Q475 236 522 274 L522 332 Q415 308 316 336 Q200 291 80 355Z" fill="#f5f5f7"/><path d="M80 365 Q170 321 261 350 L317 412 Q208 387 121 461 Q94 437 80 412Z" fill="#1e6fb8"/><path d="M129 473 Q227 401 317 429 Q419 361 522 353 L522 459 Q469 511 374 512 L178 512Z" fill="#7a3a6e"/><path d="M316 315 C265 315 228 353 228 403 C228 447 283 503 316 543 C349 503 404 447 404 403 C404 353 367 315 316 315Z" fill="#7a3a6e" stroke="white" stroke-width="17" stroke-linejoin="round"/><circle cx="316" cy="399" r="36" fill="white"/></svg><span style="overflow:hidden;text-overflow:ellipsis"><b>MAP</b><span class="brandlong"> · Marseille AddictoPsy</span></span></span><button type="button" class="newsbtn themebtn" data-theme-toggle aria-label="Thème">Auto</button><button type="button" class="newsbtn infobtn" data-info aria-label="Informations, nouveautés et contact">i</button></div>
+      <div class="eyebrow"><span class="brand"><svg class="brandmark" viewBox="70 38 462 512" aria-hidden="true"><circle cx="356" cy="153" r="65" fill="#f5b91d"/><path d="M80 292 Q155 235 211 229 L244 197 L264 197 L264 170 L281 156 L299 171 L299 201 L331 196 L331 135 Q331 126 340 126 L340 94 Q340 83 347 76 Q354 70 347 63 Q340 55 349 49 Q361 45 365 58 Q369 66 361 73 Q370 86 370 96 L370 126 Q379 127 379 136 L379 195 L406 198 Q421 211 430 225 Q475 236 522 274 L522 332 Q415 308 316 336 Q200 291 80 355Z" fill="#f5f5f7"/><path d="M80 365 Q170 321 261 350 L317 412 Q208 387 121 461 Q94 437 80 412Z" fill="#1e6fb8"/><path d="M129 473 Q227 401 317 429 Q419 361 522 353 L522 459 Q469 511 374 512 L178 512Z" fill="#7a3a6e"/><path d="M316 315 C265 315 228 353 228 403 C228 447 283 503 316 543 C349 503 404 447 404 403 C404 353 367 315 316 315Z" fill="#7a3a6e" stroke="white" stroke-width="17" stroke-linejoin="round"/><circle cx="316" cy="399" r="36" fill="white"/></svg><span style="overflow:hidden;text-overflow:ellipsis"><b>MAP</b><span class="brandlong"> · Marseille AddictoPsy</span></span></span><button type="button" class="newsbtn themebtn" data-theme-toggle aria-label="Thème">Auto</button><button type="button" class="newsbtn infobtn" data-info aria-label="Informations, nouveautés et contact"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v6"/><path d="M12 7.2v.1"/></svg></button></div>
       <button class="searchopen" type="button" data-search><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Rechercher un lieu, un nom…</button>
       <div class="modetabs" role="tablist" aria-label="Domaine">
         <button type="button" role="tab" data-mode="addicto">Addictologie</button>
@@ -1960,6 +2043,7 @@ html[data-nav="fwd"] .view:not([hidden]) main{animation-duration:.3s!important}}
   </header>
   <main class="col qpad">
     <h1 class="sr-only">Orienter en psychiatrie à Marseille : CMP, équipes mobiles, urgences</h1>
+    <p class="urgline"><a href="tel:15"><b>15</b>Urgence vitale</a><a href="tel:3114"><b>3114</b>Idées suicidaires</a></p>
     <h2 class="qh qtitle" style="margin-top:8px">CMP</h2>
     <h2 class="qh" style="margin-top:2px;font-size:16px">La personne a-t-elle un domicile ?</h2>
     <p class="qsub">Le CMP dépend du lieu de vie.</p>
@@ -1991,7 +2075,7 @@ html[data-nav="fwd"] .view:not([hidden]) main{animation-duration:.3s!important}}
     <div class="opts pmore" id="p-more"></div>
     <section class="mine" data-mine hidden></section>
     <button class="alllink" type="button" id="p-all">Tout voir : CMP, urgences et autres ressources →</button>
-    <button class="alllink" type="button" data-suggest style="margin-top:-6px">＋ Proposer un nouveau lieu</button>
+    <button class="alllink" type="button" data-suggest><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Proposer un nouveau lieu</button>
     <button class="installbtn" type="button" data-install><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/></svg>Installer sur mon téléphone</button>
     <div class="arca urgblock">
       <b>Urgences, 24h/24</b>
@@ -2013,7 +2097,7 @@ html[data-nav="fwd"] .view:not([hidden]) main{animation-duration:.3s!important}}
 <div id="v-search" class="view" data-view="recherche" hidden>
   <div class="stop"><div class="col">
     <button class="iconback" type="button" data-back aria-label="Retour">←</button>
-    <div class="sfield" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="sq" type="search" placeholder="Nom, ville, quartier, produit…" aria-label="Rechercher dans l'annuaire" autocomplete="off" enterkeyhint="search"><button type="button" id="sqclear" aria-label="Effacer" hidden>×</button></div>
+    <div class="sfield" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="sq" type="search" placeholder="Nom, ville, quartier, produit…" aria-label="Rechercher dans l'annuaire" autocomplete="off" enterkeyhint="search"><button type="button" id="sqclear" aria-label="Effacer" hidden><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
   </div></div>
   <main class="col" style="padding-top:12px;padding-bottom:40px">
     <h1 class="sr-only">Rechercher dans tout l'annuaire</h1>
@@ -2073,7 +2157,7 @@ html[data-nav="fwd"] .view:not([hidden]) main{animation-duration:.3s!important}}
   <div class="rtop" role="region" aria-label="Filtres des résultats"><div class="col" style="max-width:1240px">
     <button class="iconback" type="button" data-back aria-label="Retour">←</button>
     <div style="flex:1;min-width:0"><h1 id="count"></h1><div class="sub" id="countsub"></div></div>
-    <button class="pill" type="button" id="modify">Modifier ✎</button>
+    <button class="pill" type="button" id="modify"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Modifier</button>
   </div></div>
   <div class="chips" id="chips" role="region" aria-label="Type de lieu"></div>
   <div class="filt" id="filt" role="region" aria-label="Filtres"></div>
@@ -2103,7 +2187,7 @@ html[data-nav="fwd"] .view:not([hidden]) main{animation-duration:.3s!important}}
         <div class="arca">
           <b>ARCA-Sud · appui à l'orientation</b>
           <a class="arcanum" href="tel:+33488926888">04 88 92 68 88</a>
-          <span class="mono" style="font-size:12.5px">contact@arca-sud.fr</span>
+          <a class="arcamail" href="mailto:contact@arca-sud.fr">contact@arca-sud.fr</a>
         </div>
         <div class="mailbar"><label for="defmail">Adresse d'envoi par défaut des fiches</label><input id="defmail" type="email" placeholder="secretariat@votre-structure.fr" autocomplete="email"></div>
         <p style="margin:0;font-size:12.5px">Sources : <a href="https://rdr-addicto.gogocarto.fr/" target="_blank" rel="noopener">cartographie collaborative RdR-Addicto</a>, établissements, Santé publique France, Fédération Addiction, <a href="https://www.has-sante.fr/jcms/c_1725555/fr/qualiscope-qualite-des-hopitaux-et-des-cliniques" target="_blank" rel="noopener">HAS</a> et ARCA-Sud (2026). Vérifiez avant tout envoi.</p>
@@ -5138,7 +5222,7 @@ D.push(...MOB);
 Object.assign(GEO,{"mob-marss":[43.28847,5.38159],"mob-emlpp":[43.38108,5.3596]});
 
 /* ---------- Version, nouveautés, signalement ---------- */
-const VERSION="2026-12-23";
+const VERSION="2026-12-24";
 const REPORT_TO="mapannuaire@gmail.com";
 /* Dernière vérification par défaut (mois du relevé) ; une fiche peut préciser d.chk="AAAA-MM-JJ" */
 const CHK_DEFAULT="2026-10";
@@ -5696,7 +5780,7 @@ function access(d){
 }
 const transit=d=>{const it=access(d);return it.length?`<div class="transit">${it.map(x=>`<span class="line">${x.lines.map(l=>`<i class="${l}">${l==="bus"?"Bus":l}</i>`).join("")}${esc(x.txt)}${x.min?` <em>· ${x.min} min à pied</em>`:""}</span>`).join("")}</div>`:"";};
 const accessText=d=>access(d).map(x=>`${x.lines.map(l=>l==="bus"?"bus":l).join("/")} ${x.txt}${x.min?` (${x.min} min à pied)`:""}`).join(", ");
-const tagsHtml=d=>ORDER.filter(t=>d.t.includes(t)).map(t=>`<span class="tag" style="--c:var(--t-${t})">${L[t]}</span>`).join("");
+const tagsHtml=(d,skip)=>ORDER.filter(t=>d.t.includes(t)&&t!==skip).map(t=>`<span class="tag" style="--c:var(--t-${t})">${L[t]}</span>`).join("");
 
 const I={mob:'<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
  star:'<path d="M12 3.6l2.55 5.2 5.75.84-4.15 4.05.98 5.72L12 16.73l-5.13 2.68.98-5.72L3.7 9.64l5.75-.84z"/>',
@@ -6128,12 +6212,21 @@ function miniReal(d){
     st.lines.forEach(ref=>{const f=LINES[ref].find(x=>normStop(x[0])===k)||LINES[ref].slice().sort((a,b)=>hav(g,[a[1],a[2]])-hav(g,[b[1],b[2]]))[0];if(f&&!pos)pos=[f[1],f[2]];});
     if(!pos)return;pts.push(pos);
     LF.marker(pos,{interactive:false,keyboard:false,icon:LF.divIcon({className:"",html:`<span class="stlab">${st.lines.map(l=>`<i class="${l}">${l}</i>`).join("")}${esc(st.name)}</span>`,iconSize:null,iconAnchor:[-6,10]})}).addTo(m);});
-  if(pts.length>1)m.fitBounds(pts,{paddingTopLeft:[30,30],paddingBottomRight:[60,56],maxZoom:16});
+  if(pts.length>1)m.fitBounds(pts,{paddingTopLeft:[30,30],paddingBottomRight:[Math.min(150,box.clientWidth*.36),50],maxZoom:16});
   LF.marker(g,{interactive:false,keyboard:false,icon:LF.divIcon({className:"",html:`<span class="lpin mm" style="--c:var(--t-${kindOf[d.id]||d.t[0]})"></span>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
   /* recalcule la taille une fois la fiche posée (aussi après l'animation carte → fiche) */
   const fix=()=>{if(box.isConnected&&m._mapPane)try{m.invalidateSize();}catch(e){}};setTimeout(fix,60);setTimeout(fix,520);
+  /* 24/12 : le nom d'une station passe à gauche de son point s'il dépasse du plan ou touche les boutons de zoom */
+  const flip=()=>{if(!box.isConnected)return;const R=box.getBoundingClientRect(),q=x=>box.querySelector(x)?.getBoundingClientRect(),dot=q('.lpin.mm'),used=[q('.leaflet-control-zoom'),q('.leaflet-control-attribution'),dot].filter(Boolean);
+    box.querySelectorAll('.stlab').forEach(l=>{l.style.transform='';const a=l.getBoundingClientRect(),w=a.width;let best=null;
+      for(const [x,y] of [[0,0],[-w-12,0],[0,-20],[0,20],[-w-12,-20],[-w-12,20],[-w/2,-26],[-w/2,26],[-w/2,-46],[-w/2,46],[0,40],[0,-40],[14,34],[14,-34],[0,60]]){const b={left:a.left+x,right:a.right+x,top:a.top+y,bottom:a.bottom+y};
+        const out=Math.max(0,R.left+4-b.left)+Math.max(0,b.right-R.right+4)+Math.max(0,R.top+4-b.top)+Math.max(0,b.bottom-R.bottom+4);
+        const hit=used.reduce((n,u)=>n+(u===dot?12:1)*Math.max(0,Math.min(b.right,u.right+2)-Math.max(b.left,u.left-2))*Math.max(0,Math.min(b.bottom,u.bottom+2)-Math.max(b.top,u.top-2)),0),c=out*40+hit;
+        if(!best||c<best.c)best={c,x,y,b};if(!c)break;}
+      l.style.transform=best.x||best.y?`translate(${best.x}px,${best.y}px)`:'';used.push(best.b);});};
+  m.on('moveend zoomend resize',flip);setTimeout(flip,90);setTimeout(flip,560);
   /* 29/11 : bouton pour retrouver le lieu après avoir déplacé la carte ; la flèche indique où il se trouve s'il est sorti de l'écran */
-  const home=()=>{if(pts.length>1)m.fitBounds(pts,{paddingTopLeft:[30,30],paddingBottomRight:[60,56],maxZoom:16,animate:true});else m.setView(g,15,{animate:true});};
+  const home=()=>{if(pts.length>1)m.fitBounds(pts,{paddingTopLeft:[30,30],paddingBottomRight:[Math.min(150,box.clientWidth*.36),50],maxZoom:16,animate:true});else m.setView(g,15,{animate:true});};
   const hb=document.createElement("button");hb.type="button";hb.className="mmhome";hb.hidden=true;
   hb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Revenir au lieu</span>';
   hb.addEventListener("click",e=>{e.stopPropagation();home();});box.appendChild(hb);box._m=m;
@@ -6201,7 +6294,7 @@ function hoursHtml(d){
   const {day}=parisNow();
   const rows=H.semaine?JOURS.map((j,i)=>{const sl=H.semaine[i+1]||[];return `<div class="hrow${i+1===day?" today":""}"><span>${j}</span><span>${sl.length?sl.map(([a,b])=>fmtH(a)+"–"+fmtH(b)).join(", "):"fermé"}</span></div>`;}).join(""):"";
   const o=openState(d);
-  return `<section class="sec"><details class="hdet"><summary><span class="hsum">Horaires</span>${o?openBadge(d):""}<span class="chev" aria-hidden="true">▾</span></summary><div class="box hours">${rows}${H.texte&&(!rows||/rendez|rdv|permanence|sans |méthadone|réunion|secrétariat|fermé|ferm|visite|accueil|téléphon|mobile|confirmer|sauf|vacances|été|uniquement|selon/i.test(H.texte))?`<p class="note" style="margin:${rows?"6px":"0"} 0 0">${esc(H.texte)}</p>`:""}${H.src?`<small class="note">Source : <a href="${esc(H.src)}" target="_blank" rel="noopener">${esc(H.src.replace(/^https?:\/\/(www\.)?/,"").split("/")[0])}</a></small>`:""}</div></details></section>`;
+  return `<section class="sec"><details class="hdet"><summary><span class="hsum">Horaires</span>${o?openBadge(d):""}<span class="chev" aria-hidden="true"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></span></summary><div class="box hours">${rows}${H.texte&&(!rows||/rendez|rdv|permanence|sans |méthadone|réunion|secrétariat|fermé|ferm|visite|accueil|téléphon|mobile|confirmer|sauf|vacances|été|uniquement|selon/i.test(H.texte))?`<p class="note" style="margin:${rows?"6px":"0"} 0 0">${esc(H.texte)}</p>`:""}${H.src?`<small class="note">Source : <a href="${esc(H.src)}" target="_blank" rel="noopener">${esc(H.src.replace(/^https?:\/\/(www\.)?/,"").split("/")[0])}</a></small>`:""}</div></details></section>`;
 }
 /* Sources de la fiche : repliées par défaut, dépliées en touchant « Sources » */
 const splitNote=d=>{const n=String(d.note||"");const m=n.match(/^([\s\S]*?)\s*Sources?\s*:\s*([\s\S]*)$/);return m?[m[1].trim(),m[2].trim()]:[n.trim(),""];};
@@ -6210,12 +6303,13 @@ function srcHtml(d){const raw=splitNote(d)[1];const urls=[...raw.matchAll(/https
   if(d.site&&!urls.includes(d.site))urls.push(d.site);
   if(!urls.length&&!raw)return "";
   const items=urls.length?urls.map(u=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a></li>`).join(""):`<li>${esc(raw)}</li>`;
-  return `<details class="srcdet"><summary>Sources<span class="chev" aria-hidden="true">▾</span></summary><ul>${items}</ul></details>`;}
+  return `<details class="srcdet"><summary>Sources<span class="chev" aria-hidden="true"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></span></summary><ul>${items}</ul></details>`;}
 const docRow=([l,u,s,k])=>`<div class="doc"><div><b>${esc(l)}</b><small>${/\.pdf($|[?#])/i.test(u)?`<span class="pdf">PDF</span> `:""}${esc(s||"")}</small></div><a class="btn ${k==="form"?"primary":""}" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir</a></div>`;
 const arrFmt=p=>esc(p).replace(/\b(\d+)(?:er|ᵉʳ)(?![a-zà-ÿ])/g,"$1<sup>er</sup>").replace(/(\d+)ᵉ/g,"$1<sup>e</sup>");
 const card=d=>`<a class="card" href="#fiche-${d.id}" data-id="${d.id}" style="--c:var(--t-${kindOf[d.id]})">
   <div class="h"><span class="num" style="--c:var(--t-${kindOf[d.id]})">${numOf[d.id]}</span><div><h3>${esc(d.n)}</h3><div class="org">${esc(d.o)}</div></div></div>
-  <div class="tags">${tagsHtml(d)}${d.warn?`<span class="verify">${esc(d.warn)}</span>`:""}${d.v?`<span class="verify">À confirmer</span>`:""}${d.pub?"":`<span class="prive">Privé</span>`}${openBadge(d)}<span class="where">${arrFmt(d.p.replace(/^Marseille /,""))}</span></div>
+  <div class="cline">${openBadge(d)}<span class="where">${arrFmt(d.p)}</span></div>
+  ${(x=>x?`<div class="tags">${x}</div>`:"")(tagsHtml(d,kindOf[d.id])+(d.warn?`<span class="verify">${esc(d.warn)}</span>`:"")+(d.v?`<span class="verify">À confirmer</span>`:"")+(d.pub?"":`<span class="prive">Privé</span>`))}
   <div class="fact">${esc(d.f[0]||"")}</div>
   ${transit(d)}
   ${(d.has||forms(d).length||d.sec||d.cover)?`<div class="badges">${d.cover?`<span class="b">Secteur ${esc(d.sect)} · ${esc(d.cover)}</span>`:""}${d.sec?`<span class="b">${SECL[d.sec]}</span>`:""}${d.has?`<span class="b ${d.has[0]}">HAS · ${LV[d.has[0]]}</span>`:""}${forms(d).length?`<span class="b form">Dossier en ligne</span>`:""}</div>`:""}
@@ -6272,6 +6366,8 @@ function render(){
   if(off)cond.push(`dont ${off} hors de Marseille`);
   if(cond.length)document.getElementById("countsub").textContent=cond.join(" · ");}
   if(S.acc.open)document.getElementById("countsub").textContent+=" · horaires connus seulement";
+  {const cs=document.getElementById("countsub"),one=ch.length===1&&!/<select/.test(ch[0]);document.getElementById("chips").classList.toggle("one",one);
+   if(!n)cs.textContent="Aucun résultat avec ces filtres";else if(one&&!psy)cs.innerHTML=`<span class="csn">${ch[0].replace(/<[^>]*>/g,"")}</span>`+(S.acc.open?" · horaires connus seulement":"");}
   document.getElementById("chips").innerHTML=ch.join("");
   {const nf=psy?{}:needs(),tg=(attr,on,l)=>`<button type="button" class="ftog" ${attr} role="switch" aria-checked="${!!on}"><span class="fbox" aria-hidden="true"></span>${l}</button>`;
    const used=new Set(D.flatMap(d=>d.arr||[]));
@@ -6290,7 +6386,7 @@ function render(){
     else if(S.hm==="non")msg+=" Essayez d'accepter un lieu hors de Marseille.";
     if(S.acc.cs&&S.types.some(t=>["cure","postcure","commu","sevrage","hdj","resid"].includes(t)))msg+=" Pour les cures et les séjours, cette information n'est pas encore renseignée dans MAP : ce n'est pas un refus, appelez la structure.";
     if(accOn())msg+=" Retirez un filtre « "+ACCF.filter(([k])=>S.acc[k]).map(([,l])=>l.toLowerCase()).join(" », « ")+" » pour voir plus de lieux.";
-    em.textContent=msg+" ARCA-Sud (04 88 92 68 88) peut aider à trouver une solution.";
+    em.innerHTML=`<p>${esc(msg)}</p><div class="emb">${S.q?`<button type="button" class="btn" data-clearq>Effacer « ${esc(S.q)} »</button>`:""}${accOn()?`<button type="button" class="btn" data-clearacc>Retirer les filtres</button>`:""}<a class="btn" href="tel:+33488926888">Appeler ARCA-Sud, 04 88 92 68 88</a></div>`;
   }
   /* 22/12 : la liste s'affiche tout de suite, le plan se dessine juste après */
   cancelAnimationFrame(render._m);clearTimeout(render._t);render._k=items;
@@ -6313,6 +6409,7 @@ document.getElementById("filt").addEventListener("click",e=>{const fb=e.target.c
 document.getElementById("chips").addEventListener("change",e=>{if(e.target.id==="subsel"){S.sub=e.target.value;if(S.only==="hospit"&&S.sub==="hospit"&&!S.hsect){openHospSect();return;}selId=null;render();window.scrollTo({top:0});}});
 document.getElementById("chips").addEventListener("click",e=>{const c=e.target.closest("[data-to]");if(c)go(c.dataset.to);});
 document.getElementById("modify").addEventListener("click",()=>go(S.mode==="psy"?"p1":"q1"));
+document.getElementById("empty").addEventListener("click",e=>{if(e.target.closest("[data-clearq]")){const q=document.getElementById("q");q.value="";S.q="";render();q.focus({preventScroll:true});}else if(e.target.closest("[data-clearacc]")){ACCF.forEach(([k])=>S.acc[k]=false);render();}});
 document.getElementById("q").addEventListener("input",e=>{S.q=e.target.value.trim().toLowerCase();render();});
 document.getElementById("out").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1)return;/* 30/11 : Ctrl/Cmd+clic ou clic molette = nouvel onglet */
@@ -6433,7 +6530,7 @@ function fiche(d){
         ${d.send?`<div style="border-top:1px solid var(--line);padding-top:8px">${esc(d.send)}</div>`:""}
       </div></section>`:""}
       ${idocs.length?`<section class="sec"><h3>Documents</h3><div class="box">${idocs.map(docRow).join("")}</div></section>`:""}
-      ${d.c.length?`<section class="sec"><h3>Contacts</h3><div class="box">${d.c.map(([l,v])=>{const t=telHref(v);return `<div class="crow"><div style="min-width:0"><span class="l">${esc(l)}</span><span class="v">${esc(v)}</span></div><div class="acts">${t&&!/fax/i.test(l+" "+v)?`<a class="copy" href="${t}" style="text-decoration:none;color:inherit">Appeler</a>`:""}<button class="copy" type="button" data-v="${esc(v)}">Copier</button></div></div>`;}).join("")}</div>${noteOf(d)?`<p class="note" style="margin-top:8px">${esc(noteOf(d))}</p>`:""}</section>`:""}
+      ${d.c.length?`<section class="sec"><h3>Contacts</h3><div class="box">${d.c.map(([l,v])=>{const t=telHref(v);return `<div class="crow"><div style="min-width:0"><span class="l">${esc(l)}</span><span class="v${/@/.test(v)?" em":""}">${/@/.test(v)?esc(v).replace(/([@])/g,"<wbr>$1").replace(/\./g,".<wbr>"):esc(v)}</span></div><div class="acts">${t&&!/fax/i.test(l+" "+v)?`<a class="copy" href="${t}" style="text-decoration:none;color:inherit">Appeler</a>`:""}<button class="copy" type="button" data-v="${esc(v)}">Copier</button></div></div>`;}).join("")}</div>${noteOf(d)?`<p class="note" style="margin-top:8px">${esc(noteOf(d))}</p>`:""}</section>`:""}
       ${srcHtml(d)}
       <div class="chk"><span>${chkText(d)}</span><span class="chk-acts"><button type="button" class="linkbtn" data-report="${d.id}">Commentaires</button><button type="button" class="linkbtn" data-report="${d.id}" data-pre="photo">Envoyer une photo ou une plaquette</button></span></div>
       <button class="fab-back" type="button" data-close>← Retour</button>
@@ -6509,7 +6606,7 @@ function deskFiche(){if(!matchMedia("(min-width:1100px)").matches||document.docu
   g.append(main,side);pad.prepend(g);}
 function foldSecs(){fEl.querySelectorAll("section.sec").forEach(sec=>{const h=sec.querySelector(":scope>h3");if(!h||FOLD_KEEP.test(h.textContent.trim()))return;
   const dt=document.createElement("details");dt.className="hdet fold";const sm=document.createElement("summary");
-  sm.innerHTML=`<span class="hsum">${esc(h.textContent)}</span><span class="chev" aria-hidden="true">▾</span>`;h.remove();dt.appendChild(sm);
+  sm.innerHTML=`<span class="hsum">${esc(h.textContent)}</span><span class="chev" aria-hidden="true"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></span>`;h.remove();dt.appendChild(sm);
   [...sec.childNodes].forEach(n=>dt.appendChild(n));sec.appendChild(dt);});}
 /* 30/11 : les menus repliables (Horaires, Sources…) s'ouvrent et se ferment en douceur */
 {const RM=matchMedia("(prefers-reduced-motion:reduce)");
@@ -7210,6 +7307,7 @@ function sectMap(svg,home,precise,cmps){
  fEl.addEventListener("click",e=>{const b=e.target.closest("[data-phbig]");if(b)open(b);});}
 
 let sectSig="";
+const CHEVR=SVGH+'<path d="m9 5 7 7-7 7"/></svg>';
 function paintSect(raw){
   let host=document.getElementById("sectlive");
   if(!host){host=document.createElement("section");host.id="sectlive";host.className="sectlive";host.hidden=true;host.setAttribute("aria-live","polite");host.setAttribute("aria-label","CMP de rattachement");
@@ -7217,6 +7315,9 @@ function paintSect(raw){
     host.addEventListener("click",e=>{const b=e.target.closest("[data-sectsub]");if(b){sectShow({...host._r,sub:b.dataset.sectsub});}});}
   clearTimeout(geocT);
   const r=raw&&parseSect(raw);
+  /* 24/12 : depuis l'addictologie, « 13007 » ou une adresse propose le CMP du secteur en une ligne, au-dessus des résultats */
+  {let l=document.getElementById("sectlink");if(!l){l=document.createElement("button");l.type="button";l.id="sectlink";l.className="sectlink";document.getElementById("scount").before(l);}
+   const f=raw&&!r&&S.mode!=="psy"&&parseSect("cmp "+raw.trim());l.hidden=!f;if(f){l.dataset.q="cmp "+raw.trim();l.innerHTML=IC_HOME+`<span><b>CMP du secteur</b><small>Pour une personne qui habite « ${esc(raw.trim())} »</small></span>`+CHEVR;}}
   if(!r){if(!host.hidden){host.hidden=true;sectSig="";}if(geocAbort)geocAbort.abort();return;}
   if(r.addr){
     host.hidden=false;
@@ -7281,8 +7382,8 @@ function paintSearch(focus){
     const hw=[...new Set(QW.flatMap(x=>x.alts))];
     const pt=[...new Set(QW.flatMap(x=>x.types||[]))];
     const ptLine=pt.length&&hits.length?`<p class="qsub ptypes">Structures qui prennent en charge ${QW.filter(x=>x.types).map(x=>"« "+esc(x.w)+" »").join(", ")} : ${pt.map(t=>`${esc(GROUPS[t])} (${D.filter(d=>d.t.includes(t)).length})`).join(" · ")}. ARCA-Sud (<a href="tel:+33488926888">04 88 92 68 88</a>) aide à choisir.</p>`:"";
-    cnt.hidden=false;cnt.textContent=hits.length?(partial?`Aucun lieu ne contient tous ces mots. ${hits.length} lieu${hits.length>1?"x":""} pour une partie de la recherche :`:`${hits.length} résultat${hits.length>1?"s":""}`):"Aucun résultat. Essayez un mot plus simple, ou une de ces recherches :";
-    out.innerHTML=ptLine+(hits.length?"":`<p class="qsub" style="margin:0 0 8px"><b>Aucun lieu pour « ${esc(inp.value.trim())} ».</b> Vérifiez l'orthographe, ou essayez :</p><div class="sugg" style="margin:0 0 12px">${SEARCH_SUGG.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div><div class="sl-hint">${IC_HOME}<p><b>Vous cherchez le CMP d'une personne ?</b> Tapez son code postal, son arrondissement, son quartier ou son adresse.</p><div class="sugg"><button type="button" data-q="13007">13007</button><button type="button" data-q="Belle-de-Mai">Belle-de-Mai</button><button type="button" data-q="12 rue Sainte">12 rue Sainte</button></div></div><p class="qsub" style="margin:0 0 8px">Un lieu manque ? ARCA-Sud (<a href="tel:+33488926888">04 88 92 68 88</a>) aide aussi à orienter.</p><button type="button" class="btn" data-suggest style="margin:4px 0 10px">Proposer un lieu manquant</button>`)+hits.slice(0,60).map(({d})=>`<button type="button" class="scard" data-open="${d.id}"><div class="tags">${tagsHtml(d)}${d.warn?`<span class="verify">${esc(d.warn)}</span>`:""}</div><h3>${hl(d.n,hw)}</h3><div class="org">${hl(d.o||"",hw)}</div><div class="where">${arrFmt(d.p)}${d.cover?" · secteur "+esc(d.sect):""}</div>${transit(d)}</button>`).join("")+(hits.length>60?`<p class="qsub">Les 60 premiers sont affichés. Ajoutez un mot (quartier, ville) pour préciser.</p>`:"");
+    cnt.hidden=false;cnt.textContent=hits.length?(partial?`Aucun lieu ne contient tous ces mots. ${hits.length} lieu${hits.length>1?"x":""} pour une partie de la recherche :`:`${hits.length} résultat${hits.length>1?"s":""}`):"";cnt.hidden=!hits.length;
+    out.innerHTML=ptLine+(hits.length?"":`<p class="qsub" style="margin:0 0 8px"><b>Aucun lieu pour « ${esc(inp.value.trim())} ».</b> Vérifiez l'orthographe, ou essayez :</p><div class="sugg" style="margin:0 0 12px">${SEARCH_SUGG.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div><div class="sl-hint">${IC_HOME}<p><b>Vous cherchez le CMP d'une personne ?</b> Tapez son code postal, son arrondissement, son quartier ou son adresse.</p><div class="sugg">${["13007","Belle-de-Mai","12 rue Sainte"].map(x=>`<button type="button" data-q="${S.mode==="psy"?"":"cmp "}${x}">${x}</button>`).join("")}</div></div><p class="qsub" style="margin:0 0 8px">Un lieu manque ? ARCA-Sud (<a href="tel:+33488926888">04 88 92 68 88</a>) aide aussi à orienter.</p><button type="button" class="btn" data-suggest style="margin:4px 0 10px">Proposer un lieu manquant</button>`)+hits.slice(0,60).map(({d})=>`<button type="button" class="scard" data-open="${d.id}"><div class="tags">${tagsHtml(d)}${d.warn?`<span class="verify">${esc(d.warn)}</span>`:""}</div><h3>${hl(d.n,hw)}</h3><div class="org">${hl(d.o||"",hw)}</div><div class="where">${arrFmt(d.p)}${d.cover?" · secteur "+esc(d.sect):""}</div>${transit(d)}</button>`).join("")+(hits.length>60?`<p class="qsub">Les 60 premiers sont affichés. Ajoutez un mot (quartier, ville) pour préciser.</p>`:"");
   }
   if(focus)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},60);
 }
@@ -7446,6 +7547,7 @@ const newsEl=document.getElementById("newsheet");
 /* 29/11 : sortie publique le 30 novembre 2026 : l'historique de développement est remis à zéro.
    Pour les prochaines nouveautés, ajouter une ligne en tête : CHANGELOG.unshift(["AAAA-MM-JJ",["…"]]) et changer VERSION. */
 CHANGELOG.length=0;
+CHANGELOG.push(["2026-12-24",["Nouveau look : urgences 15 et 3114 dès l’accueil, listes plus claires","Code postal ou adresse dans la recherche : le CMP du secteur est proposé","Corrections sur ordinateur, en mode sombre et sur les petites cartes des fiches"]]);
 CHANGELOG.push(["2026-11-30",["Première version publique de MAP · Marseille AddictoPsy"]]);
 function paintNewsBadge(){const nw=store("addicto13.seen")!==VERSION;document.querySelectorAll(".newsbtn[data-news],.infobtn").forEach(b=>b.dataset.new=nw?"1":"0");}
 function openNews(){
@@ -7460,11 +7562,11 @@ paintNewsBadge();
 /* ---------- Bouton « i » : à propos, nouveautés, contact ---------- */
 const infoEl=document.createElement("div");infoEl.className="isheet-scrim infosheet";infoEl.id="infosheet";infoEl.hidden=true;document.body.appendChild(infoEl);
 const infoMenu=()=>`<div class="sublist">
-  <button type="button" data-ipage="about" style="--c:var(--accent)"><span><b>À propos de l'application</b><br><small>Ce que contient MAP, d'où viennent les informations</small></span><em>›</em></button>
-  <button type="button" data-ipage="aide" style="--c:var(--t-urg)"><span><b>Pour vous ou un proche</b><br><small>Lignes d'écoute gratuites, urgences, premier contact</small></span><em>›</em></button>
-  <button type="button" data-ipage="sigles" style="--c:var(--accent)"><span><b>Sigles</b><br><small>CSAPA, CAARUD, CMP, ELSA… ce que ça veut dire</small></span><em>›</em></button>
-  <button type="button" data-inews style="--c:var(--accent)"><span><b>Nouveautés</b><br><small>Version du ${fmtDate(VERSION)}${store("addicto13.seen")!==VERSION?" · nouvelle version":""}</small></span><em>›</em></button>
-  <button type="button" data-ipage="contact" style="--c:var(--accent)"><span><b>Contact</b><br><small>Écrire, signaler une erreur, proposer un lieu</small></span><em>›</em></button></div>`;
+  <button type="button" data-ipage="about" style="--c:var(--accent)"><span><b>À propos de l'application</b><br><small>Ce que contient MAP, d'où viennent les informations</small></span><em><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></em></button>
+  <button type="button" data-ipage="aide" style="--c:var(--t-urg)"><span><b>Pour vous ou un proche</b><br><small>Lignes d'écoute gratuites, urgences, premier contact</small></span><em><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></em></button>
+  <button type="button" data-ipage="sigles" style="--c:var(--accent)"><span><b>Sigles</b><br><small>CSAPA, CAARUD, CMP, ELSA… ce que ça veut dire</small></span><em><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></em></button>
+  <button type="button" data-inews style="--c:var(--accent)"><span><b>Nouveautés</b><br><small>Version du ${fmtDate(VERSION)}${store("addicto13.seen")!==VERSION?" · nouvelle version":""}</small></span><em><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></em></button>
+  <button type="button" data-ipage="contact" style="--c:var(--accent)"><span><b>Contact</b><br><small>Écrire, signaler une erreur, proposer un lieu</small></span><em><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></em></button></div>`;
 function infoPage(pg){const box=document.getElementById("info-body");
   if(pg==="about"){const nA=D.filter(d=>!d.t.some(t=>PSYT.includes(t))).length,nP=D.length-nA;
     box.innerHTML=`<div class="ab"><p><b>MAP</b> (Marseille AddictoPsy) est un annuaire d'orientation pour les équipes du soin et du social : cures, post-cures, communautés, CSAPA, réduction des risques, CMP de secteur, urgences, équipes mobiles, entraide et associations d'usagers.</p>
@@ -7476,7 +7578,7 @@ function infoPage(pg){const box=document.getElementById("info-body");
     <p>MAP est gratuit, fonctionne sans compte et sans cookie, et ne demande aucune information sur les patients. L'appli compte de façon anonyme les ouvertures, les fiches consultées et les mots cherchés seuls qui n'ont donné aucun résultat, pour améliorer l'annuaire. N'écrivez jamais le nom d'un patient dans la recherche. Elle fait appel à GitHub (hébergement), Google (tableau des fiches), Supabase (compteurs et messages) et OpenStreetMap (fond de carte), qui reçoivent l'adresse IP de l'appareil comme tout site web. Vos lieux gardés restent sur votre téléphone. Mise à jour automatique à chaque ouverture.</p></div>
     <button type="button" class="installbtn" data-install style="margin:0">Installer sur mon téléphone</button>
     <button type="button" class="btn backi" data-ipage="menu">← Retour</button>`;}
-  else if(pg==="aide"){const fb=(id,l,sub)=>D.some(d=>d.id===id)?`<button type="button" data-openfiche="${id}" style="--c:var(--accent)"><span><b>${l}</b><br><small>${sub}</small></span><em>›</em></button>`:"";
+  else if(pg==="aide"){const fb=(id,l,sub)=>D.some(d=>d.id===id)?`<button type="button" data-openfiche="${id}" style="--c:var(--accent)"><span><b>${l}</b><br><small>${sub}</small></span><em><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></em></button>`:"";
     box.innerHTML=`<div class="ab"><p>MAP est fait pour les équipes de soins, mais vous pouvez l'utiliser pour vous-même ou pour un proche. Vous n'avez pas besoin de savoir quel lieu choisir : les lignes ci-dessous écoutent, informent et orientent, gratuitement et sans donner votre nom.</p>
     <p><b>En cas d'urgence</b> : appelez le <a href="tel:15">15</a> (urgence vitale) ou le <a href="tel:3114">3114</a> (idées suicidaires, 24h/24).</p></div>
     <div class="sublist">${fb("ligne-drogues-info","Drogues Info Service","0 800 23 13 13, tous les jours")}${fb("ligne-alcool-info","Alcool Info Service","0 980 980 930, tous les jours")}${fb("ligne-ecoute-cannabis","Écoute Cannabis","Ligne nationale")}${fb("ligne-joueurs-info","Joueurs Info Service","Jeux d'argent et jeux vidéo")}${fb("ligne-tabac-info","Tabac Info Service","39 89")}${fb("se-ecoute-famille-unafam-ligne-nationale","Écoute-famille UNAFAM","Pour les proches d'une personne en souffrance psychique")}${fb("am-arca-sud-delegation-des-bouches-du-rhone","ARCA-Sud","Appui à l'orientation en addictologie, 04 88 92 68 88")}</div>
@@ -7485,10 +7587,10 @@ function infoPage(pg){const box=document.getElementById("info-body");
   else if(pg==="sigles"){const G=[["CSAPA","Centre de soins, d'accompagnement et de prévention en addictologie. Consultations gratuites : médecin, infirmier, psychologue, travailleur social ; traitements de substitution."],["CAARUD","Centre d'accueil et d'accompagnement à la réduction des risques pour usagers de drogues. Accueil sans rendez-vous, anonyme : matériel, soins, repos."],["CJC","Consultation jeunes consommateurs, pour les 12-25 ans et leur entourage."],["ELSA","Équipe de liaison et de soins en addictologie : intervient auprès des patients hospitalisés."],["RdR","Réduction des risques."],["TSO","Traitement de substitution aux opiacés (méthadone, buprénorphine)."],["CTR","Centre thérapeutique résidentiel : séjour de soins de plusieurs mois."],["AT","Appartement thérapeutique."],["SMR","Soins médicaux et de réadaptation (ancien SSR) : la « post-cure »."],["CMP","Centre médico-psychologique : consultations de psychiatrie publique, gratuites, selon le secteur du domicile."],["CATTP","Centre d'accueil thérapeutique à temps partiel : activités de soins en groupe."],["HDJ","Hôpital de jour : soins dans la journée, retour au domicile le soir."],["CAP","Centre d'accueil permanent : urgences psychiatriques (CAP 48 à la Timone, CAP 72 à l'hôpital Nord)."],["UHSA","Unité hospitalière spécialement aménagée : hospitalisation psychiatrique des personnes détenues."],["GEM","Groupe d'entraide mutuelle : association d'usagers, lieu de rencontre et d'activités."],["SAMSAH","Service d'accompagnement médico-social pour adultes handicapés (sur orientation MDPH)."],["SAVS","Service d'accompagnement à la vie sociale (sur orientation MDPH)."],["PASS","Permanence d'accès aux soins de santé : soins pour les personnes sans couverture sociale."],["LHSS","Lits halte soins santé : hébergement avec soins pour les personnes sans domicile."],["MDPH","Maison départementale des personnes handicapées."],["ARS","Agence régionale de santé."]];
     box.innerHTML=`<dl class="sigles">${G.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl><button type="button" class="btn backi" data-ipage="menu">← Retour</button>`;}
   else if(pg==="contact"){box.innerHTML=`<p class="hint" style="margin:0">Une erreur, un lieu qui manque, une idée : les messages arrivent à l'équipe de MAP.</p><div class="sublist">
-    <button type="button" data-imsg="write" style="--c:var(--accent)"><span><b>Écrire à l'équipe</b><br><small>${esc(REPORT_TO)}</small></span><em>›</em></button>
-    <button type="button" data-imsg="error" style="--c:var(--accent)"><span><b>Commentaires</b><br><small>Sur une fiche, un numéro, une adresse</small></span><em>›</em></button>
-    <button type="button" data-imsg="suggest" style="--c:var(--accent)"><span><b>Proposer un lieu manquant</b></span><em>›</em></button></div>
-    <div class="arca" style="margin:0"><b>Pour un avis sur une orientation : ARCA-Sud</b><a class="arcanum" href="tel:+33488926888">04 88 92 68 88</a><span class="mono" style="font-size:12.5px">contact@arca-sud.fr</span></div>
+    <button type="button" data-imsg="write" style="--c:var(--accent)"><span><b>Écrire à l'équipe</b><br><small>${esc(REPORT_TO)}</small></span><em><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></em></button>
+    <button type="button" data-imsg="error" style="--c:var(--accent)"><span><b>Commentaires</b><br><small>Sur une fiche, un numéro, une adresse</small></span><em><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></em></button>
+    <button type="button" data-imsg="suggest" style="--c:var(--accent)"><span><b>Proposer un lieu manquant</b></span><em><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></em></button></div>
+    <div class="arca" style="margin:0"><b>Pour un avis sur une orientation : ARCA-Sud</b><a class="arcanum" href="tel:+33488926888">04 88 92 68 88</a><a class="arcamail" href="mailto:contact@arca-sud.fr">contact@arca-sud.fr</a></div>
     <button type="button" class="btn backi" data-ipage="menu">← Retour</button>`;}
   else box.innerHTML=infoMenu();}
 function openInfo(){infoEl.innerHTML=`<div class="isheet" role="dialog" aria-modal="true" aria-labelledby="info-title"><div class="grab"></div><h2 id="info-title">MAP</h2><p class="hint" style="margin:-6px 0 0">Marseille AddictoPsy</p><div id="info-body" style="display:grid;gap:12px"></div><button type="button" class="btn" data-closeinfo style="width:100%">Fermer</button></div>`;
@@ -7596,7 +7698,7 @@ function openRep(type,d){
   const stt=document.getElementById("rep-status");stt.hidden=true;stt.textContent="";
   document.getElementById("rep-form").hidden=false;document.getElementById("rep-done").hidden=true;
   const sb=document.getElementById("rep-send");sb.disabled=false;sb.textContent="Envoyer";
-  repEl.hidden=false;setTimeout(()=>ta.focus(),60);
+  repEl.hidden=false;const rt=document.getElementById("rep-title");rt.tabIndex=-1;setTimeout(()=>rt.focus({preventScroll:true}),60);
 }
 function repMail(){
   const d=REP.d,txt=document.getElementById("rep-text").value,ct=document.getElementById("rep-contact").value;repEl.hidden=true;
@@ -7640,10 +7742,10 @@ repEl.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!repEl.hidden)repEl.hidden=true;});
 /* ---------- Thème : automatique (suit le téléphone), clair ou sombre ---------- */
-const THEMES=["auto","light","dark"],THEML={auto:"◐ Auto",light:"☀ Clair",dark:"☾ Sombre"};
+const THEMES=["auto","light","dark"],THEML={auto:"Automatique",light:"Clair",dark:"Sombre"},THEMI={auto:'<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',light:'<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>',dark:'<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>'};
 function applyTheme(t){
   if(t==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t);
-  document.querySelectorAll("[data-theme-toggle]").forEach(b=>{b.textContent=THEML[t].slice(0,1);b.setAttribute("aria-label","Thème : "+THEML[t].slice(2));b.title="Thème : "+THEML[t].slice(2).toLowerCase()+" (toucher pour changer)";});
+  document.querySelectorAll("[data-theme-toggle]").forEach(b=>{b.innerHTML=THEMI[t];b.setAttribute("aria-label","Thème : "+THEML[t]);b.title="Thème : "+THEML[t].toLowerCase()+" (toucher pour changer)";});
   const dark=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
   document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(t==="auto")m.removeAttribute("data-forced");m.content=t==="auto"?(m.media.includes("dark")?"#0b1f2e":"#0f2a3f"):(dark?"#0b1f2e":"#0f2a3f");});
 }

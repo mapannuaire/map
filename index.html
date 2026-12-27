@@ -161,8 +161,6 @@ select.arrsel{width:100%;border:1.5px solid var(--line);background:var(--surface
 .modetabs{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:var(--r-lg);padding:var(--sp-1);margin-top:var(--sp-3)}
 .modetabs button{border:0;background:none;color:#fff;border-radius:var(--r-md);padding:var(--sp-3) var(--sp-2);font-weight:600;font-size:var(--fs-md);opacity:.85}
 .modetabs button[aria-selected="true"]{background:#fff;color:var(--band);opacity:1;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.howgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
-.howgrid .op{min-height:0}
 .dob{display:grid;grid-template-columns:1fr 1.6fr;gap:var(--sp-2)}
 .presult{margin-top:var(--sp-3);background:var(--surface);border:2px solid var(--t-cmp);border-radius:var(--r-lg);padding:var(--sp-4);display:grid;gap:var(--sp-2)}
 .presult .lbl{font:600 var(--fs-xs) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--t-cmp)}
@@ -308,13 +306,6 @@ select.arrsel{width:100%;border:1.5px solid var(--line);background:var(--surface
 #v-q1 .arca .arcanum{font-size:16px}
 #v-p1 .qcard{padding:var(--sp-3)}
 #v-p1 .qsub{margin:0 0 var(--sp-2);font-size:var(--fs-sm)}
-#p-how{gap:var(--sp-2)}
-#p-how .op{padding:var(--sp-3) var(--sp-3) var(--sp-3);gap:2px}
-#p-how .op .ic{width:32px;height:32px;margin-bottom:2px}
-#p-how .op .ic svg{width:19px;height:19px}
-#p-how .op b{font-size:var(--fs-md)}
-#p-how .op span:not(.ic):not(.tick){font-size:var(--fs-sm)}
-#p-how .op .tick{width:18px;height:18px;font-size:var(--fs-xs);top:8px;right:8px}
 .mobbtn{padding:var(--sp-2) var(--sp-3);gap:var(--sp-3)}.mobbtn .ic{width:32px;height:32px}
 #v-p1 .alllink{margin-top:var(--sp-2);padding:var(--sp-2)}
 #v-p1 .installbtn{padding:var(--sp-2);font-size:var(--fs-md)}
@@ -628,15 +619,6 @@ a.card{color:inherit;text-decoration:none}
 .installbtn{border:0;background:var(--cta);color:#fff}
 .installbtn svg{color:#fff}
 /* page psy : mêmes pavés que l'accueil */
-.howgrid{gap:var(--sp-2)}
-#p-how .op{--tile:color-mix(in srgb,var(--c) var(--tile-mix),var(--tile-base));display:grid;grid-template-columns:1fr;align-content:start;row-gap:var(--sp-1);border:0;background:var(--tile);color:#fff;padding:var(--sp-3) var(--sp-3) var(--sp-3);border-radius:var(--r-lg);min-height:96px;box-shadow:0 2px 6px -2px rgba(10,30,45,.35);text-align:left}
-#p-how .op .ic{width:auto;height:auto;margin:0 0 2px;background:none;color:#fff;display:flex;justify-content:flex-start;padding:0}
-#p-how .op .ic svg{width:20px;height:20px}
-#p-how .op b{color:#fff;font:700 var(--fs-md)/1.2 var(--body)}
-#p-how .op span:not(.ic):not(.tick){color:rgba(255,255,255,.82);font-size:var(--fs-sm);line-height:1.3}
-#p-how .op .tick{display:none}
-#p-how .op[aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:2px}
-#p-how .op[aria-pressed="true"]::after{content:"✓";position:absolute;top:9px;right:10px;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--tile);font-size:var(--fs-sm);font-weight:700;display:grid;place-items:center}
 .mobbtn{--tile:color-mix(in srgb,var(--t-mob) var(--tile-mix),var(--tile-base));background:var(--tile);border:0;color:#fff;border-radius:var(--r-lg);box-shadow:0 2px 6px -2px rgba(10,30,45,.35)}
 .mobbtn .ic{background:rgba(255,255,255,.18);color:#fff}
 .mobbtn b{color:#fff;font-weight:700}
@@ -1586,7 +1568,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .opts .op:not(.howgrid .op) em{color:var(--muted);opacity:1}
 .opts .op:not(.howgrid .op) .ic{background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);width:34px;height:34px;border-radius:var(--r-md);justify-content:center;justify-self:start;padding:0}
 .opts .op:not(.howgrid .op)[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
-.howgrid .op{--c:var(--psyfam)!important} /* !important : l'attribut style des boutons fixe --c */
 #p-mob{background:var(--psymob);border-color:transparent}
 
 /* 18/11 : focus clavier visible, animations réduites, zones tactiles d'au moins 44 px */
@@ -1832,11 +1813,11 @@ h1,h2,h3{text-wrap:balance}
 .legend{font-family:var(--body)}
 
 /* 24/12 : secteurs CMP sur la carte */
-.szbtn{width:100%;margin-top:var(--sp-2);display:grid;grid-template-columns:76px 1fr 20px;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2);text-align:left;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);transition:transform .15s}
+.szbtn{--tile:color-mix(in srgb,var(--psyfam) var(--tile-mix),var(--tile-base));width:100%;margin-top:var(--sp-2);display:grid;grid-template-columns:84px 1fr 20px;align-items:center;gap:var(--sp-3);padding:var(--sp-3);min-height:96px;text-align:left;color:#fff;background:var(--tile);border:0;border-radius:var(--r-lg);box-shadow:0 2px 6px -2px rgba(10,30,45,.35);transition:transform .15s}
 .szbtn:active{transform:scale(.98)}
-.szbtn svg.mini{display:block;width:76px;height:64px;border-radius:var(--r-md);background:var(--sea)}
-.szbtn b{display:block;font:600 var(--fs-md)/1.25 var(--body)}.szbtn small{display:block;margin-top:2px;color:var(--muted);font-size:var(--fs-sm);line-height:1.35}
-.szbtn>svg:last-child{width:20px;height:20px;color:var(--t-cmp)}
+.szbtn svg.mini{display:block;width:84px;height:72px;border-radius:var(--r-md);background:var(--sea)}
+.szbtn b{display:block;font:700 var(--fs-lg)/1.2 var(--body);text-wrap:balance}.szbtn small{display:block;margin-top:4px;color:rgb(255 255 255/.85);font-size:var(--fs-sm);line-height:1.35}
+.szbtn>svg:last-child{width:20px;height:20px}
 #smap{--h-aphm:var(--t-csapa);--h-chet:var(--t-cmp);--h-valvert:var(--t-mob);position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:var(--bg);color:var(--fg)}
 #smap::backdrop{background:var(--bg)}
 #smap[open]{display:flex;flex-direction:column}
@@ -1845,19 +1826,11 @@ h1,h2,h3{text-wrap:balance}
 .sz-top button svg{width:22px;height:22px}
 .sz-top h2{margin:0;font:600 var(--fs-lg)/1.2 var(--display);color:#fff}
 .sz-map{flex:1;min-height:0;background:var(--sea);z-index:0}
-.sz-map .leaflet-tile-pane{filter:saturate(.35) brightness(1.04)}
+.sz-map:not(.dark) .leaflet-tile-pane{opacity:.7}.sz-map:not(.notile){background:var(--land)}
 .sz-map.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.35)}
 .sz-map.dark .leaflet-bar a{background:var(--surface);color:var(--fg);border-color:var(--line)}
 .sz-map .leaflet-bar a{width:40px;height:40px;line-height:40px}
 .sz-map .leaflet-control-attribution{background:color-mix(in srgb,var(--surface) 85%,transparent);color:var(--muted)}.sz-map .leaflet-control-attribution a{color:var(--accent)}
-.sz-q{cursor:pointer;outline:none;transition:fill-opacity .35s}
-.sz-q.aphm{fill:var(--h-aphm);stroke:var(--h-aphm)}.sz-q.chet{fill:var(--h-chet);stroke:var(--h-chet)}.sz-q.valvert{fill:var(--h-valvert);stroke:var(--h-valvert)}
-.sz-q{fill-opacity:.26;stroke-opacity:.3;stroke-width:.6}
-.notile .sz-q{fill-opacity:.5}.notile.sel .sz-q{fill-opacity:.24}
-.sel .sz-q{fill-opacity:.1}.sz-map.sel .sz-q.on{fill-opacity:.46;stroke-opacity:.75;stroke-width:1;stroke-dasharray:3 3}
-.sz-map.sel .sz-q.here{fill-opacity:.72;stroke-dasharray:none}
-@media (hover:hover){.sz-q:hover{fill-opacity:.45}}
-.sz-lim{fill:none;stroke:var(--surface);stroke-width:2;stroke-linejoin:round;pointer-events:none}
 .sz-out{fill:none;stroke:var(--fg);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;pointer-events:none;stroke-dasharray:1}
 .sz-link{fill:none;stroke:var(--fg);stroke-width:2.2;stroke-dasharray:2 7;stroke-linecap:round;pointer-events:none}
 .sz-a{pointer-events:none;position:absolute;transform:translate(-50%,-50%);font:600 12px/1 var(--body);color:var(--fg);white-space:nowrap;text-shadow:0 0 3px var(--surface),0 0 3px var(--surface),0 0 5px var(--surface);transition:opacity .25s}
@@ -1872,12 +1845,23 @@ h1,h2,h3{text-wrap:balance}
 .sz-leg{display:flex;flex-wrap:wrap;gap:6px var(--sp-4);font-size:var(--fs-sm);color:var(--fg)}
 .sz-leg span{display:inline-flex;align-items:center;gap:6px}.sz-leg i{width:14px;height:14px;border-radius:4px}
 .sz-act{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-top:var(--sp-1)}.sz-act .btn{min-height:46px;justify-content:center}
+.sz-near[hidden]{display:none}
+.sz-how{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.sz-how button{display:grid;gap:2px;justify-items:start;align-content:start;padding:var(--sp-3);min-height:96px;text-align:left;color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-lg)}
+.sz-how button:active,.sz-sug button:active{background:var(--sunk)}
+.sz-how svg{width:24px;height:24px;color:var(--t-cmp);margin-bottom:2px}.sz-how b{font:600 var(--fs-md)/1.25 var(--body)}.sz-how small{font-size:var(--fs-sm);line-height:1.3;color:var(--muted)}
+.sz-hd{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:var(--sp-2);margin:-6px 0 -2px -10px}.sz-hd h3{font-size:var(--fs-lg)}
+.sz-bk{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--fg);display:grid;place-items:center}.sz-bk svg{width:22px;height:22px}
+#sz-in{width:100%;min-height:48px;padding:0 var(--sp-3);font:500 max(16px,var(--fs-md))/1.2 var(--body);color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-md)}
+.sz-sug{display:grid}.sz-sug button{display:grid;grid-template-columns:auto 1fr;gap:var(--sp-3);align-items:center;min-height:52px;padding:var(--sp-2) 4px;text-align:left;color:var(--fg);background:none;border:0;border-bottom:1px solid var(--line)}
+.sz-sug button svg{width:20px;height:20px;color:var(--t-cmp)}.sz-sug b{display:block;font:600 var(--fs-md)/1.25 var(--body)}.sz-sug small{font-size:var(--fs-sm);color:var(--muted)}
+#smap.form .sz-pan{order:-1;margin:0;border-radius:0;max-height:70dvh;border-bottom:1px solid var(--line);padding-bottom:var(--sp-3)}#smap.form .sz-top{order:-2}
 .sz-near{padding:var(--sp-2) var(--sp-3);border-radius:var(--r-md);background:var(--sunk);color:var(--fg)!important}
 .sl-map{position:relative}.sl-big{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 var(--sp-3);border:0;border-radius:999px;background:var(--surface);color:var(--fg);font:600 var(--fs-sm) var(--body);box-shadow:0 2px 10px rgb(0 0 0/.2)}
 @media (max-width:899px){.sz-map .leaflet-bottom{bottom:16px}}
 .sz-map:not(.notile).z12 .sz-a:not(.sz-n){opacity:0}
-@media (min-width:900px){.sz-pan{position:absolute;left:24px;bottom:24px;width:400px;margin:0;border-radius:var(--r-xl,20px);box-shadow:0 12px 40px rgb(0 0 0/.22);padding-bottom:var(--sp-4)}.szbtn{max-width:520px}}
-@media (prefers-reduced-motion:reduce){.sz-q,.sz-a{transition:none}}
+@media (min-width:900px){.sz-pan{position:absolute;left:24px;bottom:24px;width:400px;margin:0;border-radius:var(--r-xl,20px);box-shadow:0 12px 40px rgb(0 0 0/.22);padding-bottom:var(--sp-4)}#smap.form .sz-pan{order:0;border-radius:var(--r-xl,20px);border:0}.szbtn{max-width:520px}}
+@media (prefers-reduced-motion:reduce){.sz-a{transition:none}}
 /* 22/12 : critique, corrections et petites touches */
 /* urgence : 44 px au doigt */
 .urgline{margin:0 0 4px;position:relative;z-index:2}
@@ -2092,32 +2076,9 @@ html.dock #countsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;ma
     <h1 class="sr-only">Orienter en psychiatrie à Marseille : CMP, équipes mobiles, urgences</h1>
     <p class="urgline"><a href="tel:15"><b>15</b>Urgence vitale</a><a href="tel:3114"><b>3114</b>Idées suicidaires</a></p>
     <h2 class="qh qtitle" style="margin-top:8px">CMP</h2>
-    <h2 class="qh" style="margin-top:2px;font-size:16px">La personne a-t-elle un domicile ?</h2>
-    <p class="qsub">Le CMP dépend du lieu de vie.</p>
-    <div class="howgrid" id="p-how">
-      <button type="button" class="op" data-how="addr" aria-pressed="false" style="--c:var(--t-cmp)"><span class="tick">✓</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/></svg></span><b>Oui, une adresse</b><span>Domicile, CHRS, CADA, hôtel ou hébergé</span></button>
-      <button type="button" class="op" data-how="sdf" aria-pressed="false" style="--c:var(--t-resid)"><span class="tick">✓</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><b>Sans domicile</b><span>Secteur selon la date de naissance</span></button>
-    </div>
-    
-    <section class="qcard" id="p-addr" hidden style="margin-top:12px">
-      <span class="lbl">Adresse</span>
-      <h3>Arrondissement ou commune</h3>
-      <select id="p-arr" class="arrsel" aria-label="Arrondissement"><option value="">Choisir…</option></select>
-      <div id="p-subwrap" hidden style="display:grid;gap:8px">
-        <span class="subq" id="p-subq">Arrondissement partagé entre deux secteurs. Dans quel quartier vit la personne ?</span>
-        <div class="subopts" id="p-sub" role="group" aria-labelledby="p-subq"></div>
-      </div>
-      <p class="hint">Le secteur dépend de l'adresse exacte. En cas de doute, appelez le CMP : il réoriente si besoin.</p>
-    </section>
-    <section class="qcard" id="p-sdf" hidden style="margin-top:12px">
-      <span class="lbl">Sans domicile</span>
-      <h3>Date de naissance</h3>
-      <div class="dob"><select id="p-day" class="arrsel" aria-label="Jour"><option value="">Jour</option></select><select id="p-month" class="arrsel" aria-label="Mois"><option value="">Mois</option></select></div>
-      <p class="hint">Règle marseillaise pour les personnes sans domicile sans suivi, ou dont le suivi est interrompu depuis plus de 6 mois. Une personne déjà suivie reste dans son CMP. Si son état ne lui permet pas d'aller loin, le CMP de rattachement oriente vers le CMP le plus proche.</p>
-    </section>
+    <button type="button" class="szbtn" id="szbtn" aria-haspopup="dialog"><span><b>Trouver le CMP de secteur d'une personne</b><small>Par son adresse, sur la carte, ou sans domicile</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     <div id="p-result" class="presult" hidden aria-live="polite"></div>
-    <!-- 30/11 : « Voir tous les CMP » juste sous les deux choix, et plus en bas d'écran -->
-    <button class="cta pnext" type="button" id="pnext">Voir tous les CMP →</button>
+    <button class="alllink" type="button" id="pnext">Voir tous les CMP →</button>
     <h2 class="qh qtitle" style="margin-top:22px">Autres ressources</h2>
     <div class="opts pmore" id="p-more"></div>
     <section class="mine" data-mine hidden></section>
@@ -5269,7 +5230,7 @@ D.push(...MOB);
 Object.assign(GEO,{"mob-marss":[43.28847,5.38159],"mob-emlpp":[43.38108,5.3596]});
 
 /* ---------- Version, nouveautés, signalement ---------- */
-const VERSION="2026-12-25";
+const VERSION="2026-12-27";
 const REPORT_TO="mapannuaire@gmail.com";
 /* Dernière vérification par défaut (mois du relevé) ; une fiche peut préciser d.chk="AAAA-MM-JJ" */
 const CHK_DEFAULT="2026-10";
@@ -7015,45 +6976,21 @@ function psyMatch(){
   const c=sect?(sect==="Valvert"?CMP.find(x=>x.id==="cmp-allauch"):cmpOfSect(sect)):null;
   return {id:c?c.id:null,c,label,sect,err};
 }
-(()=>{const a=document.getElementById("p-arr");ARR_PSY.forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=/^\d/.test(v)?l+" arrondissement":l;a.appendChild(o);});
-  const dd=document.getElementById("p-day");for(let i=1;i<=31;i++){const o=document.createElement("option");o.value=i;o.textContent=i;dd.appendChild(o);}
-  const mm=document.getElementById("p-month");MOIS.forEach((m,i)=>{const o=document.createElement("option");o.value=i+1;o.textContent=m;mm.appendChild(o);});})();
 function paintP1(){
-  const P=S.psy;
-  document.querySelectorAll("#p-how .op").forEach(b=>b.setAttribute("aria-pressed",b.dataset.how===P.how));
-  document.getElementById("p-addr").hidden=P.how!=="addr";
-  document.getElementById("p-sdf").hidden=P.how!=="sdf";
-  document.getElementById("p-arr").value=P.arr;document.getElementById("p-day").value=P.day;document.getElementById("p-month").value=P.month;
-  const v=ARR_SECT[P.arr],sw=document.getElementById("p-subwrap");
-  if(P.how==="addr"&&v&&typeof v==="object"){sw.hidden=false;document.getElementById("p-sub").innerHTML=["a","b"].map(k=>`<button type="button" data-v="${k}" aria-pressed="${P.sub===k}"><span class="dot" aria-hidden="true"></span><span><b>${esc(v[k][0])}</b><small>Secteur ${esc(v[k][1])}</small></span></button>`).join("");}
-  else sw.hidden=true;
-  const m=psyMatch(),r=document.getElementById("p-result");
-  if(m.err){r.hidden=false;r.className="presult err";r.innerHTML=`<span class="lbl">Date</span><div>${esc(m.err)}</div>`;}
-  else if(m.c){const c=m.c,ph=c.c.find(([l,x])=>telHref(x));r.hidden=false;r.className="presult";
+  const P=S.psy,m=psyMatch(),r=document.getElementById("p-result");
+  if(m.c){const c=m.c,ph=c.c.find(([l,x])=>telHref(x));r.hidden=false;r.className="presult";
     r.innerHTML=`<span class="lbl">CMP de rattachement${/^13G/.test(c.sect)?" · secteur "+esc(c.sect):""}</span><h3>${esc(c.n)}</h3>
-    <div class="meta">${esc(c.o)}<br>${esc(c.a)}</div>
+    <div class="meta">${esc(m.label)}<br>${esc(c.a)}</div>
     ${P.how==="sdf"&&c.sdf?`<div class="meta">Personnes sans domicile nées du ${esc(c.sdf)}.</div>`:`<div class="meta">Couvre : ${esc(c.cover)}</div>`}
-    <div class="row"><button type="button" class="btn primary" data-open="${c.id}">Voir la fiche</button>${ph?`<a class="btn" href="${telHref(ph[1])}">${ico("phone")}${esc(ph[1])}</a>`:""}</div>`;}
+    <div class="row"><button type="button" class="btn primary" data-open="${c.id}">Voir la fiche</button>${ph?`<a class="btn" href="${telHref(ph[1])}">${ico("phone")}${esc(ph[1])}</a>`:""}<button type="button" class="btn" data-pclear>Effacer</button></div>`;}
   else r.hidden=true;
   document.getElementById("pnext").textContent=m.c?"Voir sur la carte →":"Voir tous les CMP →";
 }
-/* Après un choix (arrondissement, quartier, date), amener la question suivante ou le CMP trouvé à l'écran,
-   au-dessus de la barre du bas (sinon la réponse reste cachée) */
-function revealP(){setTimeout(()=>{const r=document.getElementById("p-result"),sw=document.getElementById("p-subwrap");
-  const t=!r.hidden?r:(!sw.hidden?sw:null);if(!t)return;
-  const bb=document.querySelector("#v-p1 .bottombar"),bh=bb?bb.getBoundingClientRect().height:0,rc=t.getBoundingClientRect();
-  if(rc.top>=70&&rc.bottom<=innerHeight-bh-8)return;
-  const y=scrollY+rc.top-Math.max(70,(innerHeight-bh-rc.height)/2);
-  window.scrollTo({top:Math.max(0,y),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});},40);}
 document.getElementById("v-p1").addEventListener("click",e=>{
-  const h=e.target.closest("#p-how .op");if(h){S.psy.how=S.psy.how===h.dataset.how?"":h.dataset.how;paintP1();return;}
-  const sb=e.target.closest("#p-sub button");if(sb){S.psy.sub=sb.dataset.v;paintP1();revealP();return;}
+  if(e.target.closest("[data-pclear]")){Object.assign(S.psy,{how:"",arr:"",sub:"",day:"",month:""});paintP1();document.getElementById("szbtn").focus();return;}
   const o=e.target.closest("[data-open]");if(o){push("fiche:"+o.dataset.open);}
 });
-document.getElementById("p-arr").addEventListener("change",e=>{S.psy.arr=e.target.value;S.psy.sub="";paintP1();revealP();});
-document.getElementById("p-day").addEventListener("change",e=>{S.psy.day=e.target.value;paintP1();revealP();});
-document.getElementById("p-month").addEventListener("change",e=>{S.psy.month=e.target.value;paintP1();revealP();});
-document.getElementById("pnext").addEventListener("click",()=>{S.only="";S.sub="";S.hsect="";go("resultats");});
+document.getElementById("pnext").addEventListener("click",()=>{S.only="cmp";S.sub="";S.hsect="";go("resultats");});
 document.getElementById("p-all").addEventListener("click",()=>{S.only="";S.sub="";S.hsect="";S.psy.how="";paintP1();go("resultats");});
 /* « Urgences » et « Équipes mobiles » : n'affichent que ce type */
 const onlyType=(k,sub="",hs="",hl="")=>{S.only=k;S.sub=sub;S.hsect=hs;S.hlabel=hl;S.psy.how="";paintP1();go("resultats");window.scrollTo({top:0});};
@@ -7386,55 +7323,113 @@ function sectAt(p){const G=SZG(),z=G.q.find(z=>z.r.some(r=>inRing(p,r)));if(!z||
  return{z,near:m<60};}
 const hopOf=s=>s==="Valvert"||s==="13G07"||s==="13G08"?"valvert":+s.slice(3)>=11?"chet":"aphm";
 const HOPN={aphm:"AP-HM",chet:"CH Édouard Toulouse",valvert:"CH Valvert"};
-{const RM=matchMedia("(prefers-reduced-motion:reduce)");let dg=null,m=null,box=null,pan=null,extra=null,names=null,cur=null,ly=[];
+/* 27/12 : un seul bouton « Trouver le CMP de secteur d'une personne » : adresse, sans domicile (date de naissance) ou quartier touché sur la carte.
+   Un seul tracé par secteur (14 au lieu de 115 quartiers), sans transition, et fond de rue chargé seulement de près : la carte reste fluide sur téléphone. */
+{const RM=matchMedia("(prefers-reduced-motion:reduce)");let dg=null,m=null,box=null,pan=null,names=null,cur=null,curS="",ly=[],R={},C={},tiles=false,ctl=null,tm=0;
  const BV=[[43.232,5.292],[43.392,5.53]];
- const start=()=>{pan.innerHTML=`<h3>Où vit la personne ?</h3><p>Touchez son quartier : le CMP de son secteur s'affiche.</p><div class="sz-leg" aria-label="Hôpital de rattachement">${Object.entries(HOPN).map(([k,n])=>`<span><i style="background:var(--h-${k})"></i>${n}</span>`).join("")}</div>`;};
+ const IC_CAL=SVGH+'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',BACK=SVGH+'<path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+ const outs={},outline=s=>outs[s]||(outs[s]=SZG().outline(s));
+ const form=on=>{dg.classList.toggle("form",on);if(m)m.invalidateSize({pan:false});};
+ const start=()=>{form(false);clear();pan.innerHTML=`<h3>Où vit la personne ?</h3><div class="sz-how"><button type="button" data-szgo="addr">${IC_HOME}<b>Inscrire l'adresse</b><small>Domicile, foyer, hôtel, hébergé</small></button><button type="button" data-szgo="sdf">${IC_CAL}<b>Sans domicile</b><small>Selon la date de naissance</small></button></div>${LF?`<p>Ou touchez son quartier sur la carte.</p><div class="sz-leg" aria-label="Hôpital de rattachement">${Object.entries(HOPN).map(([k,n])=>`<span><i style="background:var(--h-${k})"></i>${n}</span>`).join("")}</div>`:""}`;};
+ const head=(t,go="start",l="Retour")=>`<div class="sz-hd"><button type="button" class="sz-bk" data-szgo="${go}" aria-label="${l}">${BACK}</button><h3>${t}</h3></div>`;
+ /* --- adresse --- */
+ const askAddr=()=>{form(true);clear();pan.innerHTML=head("Adresse de la personne")+`<input id="sz-in" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="12 rue Sainte, 13007" aria-label="Adresse, code postal ou quartier" aria-controls="sz-sug"><div id="sz-sug" class="sz-sug"></div>`;
+  const i=pan.querySelector("input");i.focus();hint();
+  i.addEventListener("input",()=>{clearTimeout(tm);if(ctl)ctl.abort();const v=i.value.trim();if(!v){hint();return;}local(v);tm=setTimeout(()=>look(v),220);});
+  i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const b=pan.querySelector("#sz-sug [data-k]");if(b)b.click();}});};
+ let sug=[];const box2=()=>pan.querySelector("#sz-sug");
+ const hint=()=>{sug=[];box2().innerHTML=`<p>Adresse, code postal, arrondissement ou quartier.</p>`;};
+ const rows=(l,msg)=>{const b=box2();if(!b)return;sug=l;b.innerHTML=l.map((x,k)=>`<button type="button" data-k="${k}">${IC_HOME}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join("")+(msg?`<p role="status">${msg}</p>`:"");};
+ /* ce qui se comprend sans réseau : code postal, arrondissement, commune, quartier */
+ const loc=v=>{const r=parseSect("cmp "+v);if(!r||r.addr)return [];const n=r.src==="quart"||(r.place&&!/^\d/.test(r.place))?r.place:"";return[{t:n||arrLong(r.arr),d:n&&n!==arrLong(r.arr)?arrLong(r.arr):"Sans adresse exacte",arr:r.arr,sub:r.sub,q:n}];};
+ const local=v=>rows(loc(v),"");
+ const look=v=>{const L=loc(v),off="Recherche d'adresse indisponible ici. Tapez le code postal ou le quartier, ou touchez la carte.";
+  if(v.length<4||/^\d+$/.test(v)){rows(L,L.length?"":"Continuez à taper…");return;}
+  if(EMBED){rows(L,L.length?"":off);return;}
+  ctl=new AbortController();
+  fetch("https://data.geopf.fr/geocodage/search?limit=6&lat=43.296&lon=5.38&q="+encodeURIComponent(/marseille|13\d\d\d|allauch|plan de|septemes|pennes/i.test(nrm(v))?v:v+" Marseille"),{signal:ctl.signal}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+   const F=(j.features||[]).filter(f=>f.properties.type!=="municipality"),A=F.map(f=>{const p=f.properties;return{t:p.name,d:p.postcode+" "+p.city,arr:CITY2ARR[p.citycode],pt:[f.geometry.coordinates[1],f.geometry.coordinates[0]],num:p.type==="housenumber"};});
+   const ok=A.filter(x=>x.arr).slice(0,5);rows(ok.length&&STREETRX.test(qKey(v))?ok:[...L,...ok],ok.length||L.length?"":A.length?`<b>${esc(A[0].t+", "+A[0].d)}</b> est hors des secteurs couverts par MAP. Le CMP dépend alors de l'hôpital de la commune.`:"Adresse non trouvée. Essayez le numéro et la rue, ou le code postal.");
+  }).catch(e=>{if(e&&e.name==="AbortError")return;rows(L,L.length?"":off);});};
+ const take=x=>{const v=ARR_SECT[x.arr];form(false);
+  if(x.pt){const at=sectAt(x.pt);if(at&&at.z.a===x.arr){pick(at.z,x.pt,{place:x.t+", "+x.d,num:x.num,from:"addr"});return;}}
+  if(x.q){const k=s=>qKey(s).replace(/^(le|la|les|l) /,""),z=SZG().q.find(z=>z.a===x.arr&&k(z.n)===k(x.q));if(z){const c=mid(z);pick(z,inRing(c,z.r[0])?c:z.r[0][0],{from:"addr"});return;}}
+  if(typeof v==="string"){show(v,{where:x.t,arr:x.arr,from:"addr"});return;}
+  if(x.sub&&v[x.sub]){show(v[x.sub][1],{where:x.t,arr:x.arr,sub:x.sub,from:"addr"});return;}
+  /* arrondissement partagé : une question, ou un toucher sur la carte */
+  const zs=SZG().q.filter(z=>z.a===x.arr);clear();paint(()=>.1);["a","b"].forEach((k,i)=>zone(zs.filter(z=>z.k===k),i?.3:.6));
+  pan.innerHTML=head(`${esc(arrLong(x.arr))} : quel quartier ?`,"addr")+`<p>Deux secteurs se partagent l'arrondissement. Choisissez, ou touchez la carte.</p><div class="sz-sug">${["a","b"].map(k=>`<button type="button" data-szsub="${x.arr}|${k}"><span><b>${esc(v[k][0])}</b><small>Secteur ${esc(v[k][1])}</small></span></button>`).join("")}</div>`;
+  fit(zs.flatMap(z=>z.r.flat()));};
+ /* --- sans domicile --- */
+ const askSdf=()=>{form(false);clear();const P=S.psy,o=(l,v)=>l.map(([k,n])=>`<option value="${k}"${String(k)===String(v)?" selected":""}>${n}</option>`).join("");
+  pan.innerHTML=head("Sans domicile : date de naissance")+`<div class="dob"><select id="sz-d" class="arrsel" aria-label="Jour">${o([["","Jour"],...Array.from({length:31},(_,i)=>[i+1,i+1])],P.day)}</select><select id="sz-m" class="arrsel" aria-label="Mois">${o([["","Mois"],...MOIS.map((n,i)=>[i+1,n])],P.month)}</select></div><p class="sz-near" id="sz-err" role="alert" hidden></p><p>Règle marseillaise, sans suivi ou suivi interrompu depuis plus de 6 mois. Une personne déjà suivie reste dans son CMP.</p>`;
+  const go=()=>{P.day=pan.querySelector("#sz-d").value;P.month=pan.querySelector("#sz-m").value;P.how="sdf";const r=psyMatch(),e=pan.querySelector("#sz-err");e.hidden=!r.err;e.textContent=r.err||"";paintP1();if(r.sect)show(r.sect,{where:r.label,from:"sdf"});};
+  pan.querySelectorAll("select").forEach(x=>x.addEventListener("change",go));};
+ /* --- carte --- */
  const divi=(html,ll)=>LF.marker(ll,{interactive:false,keyboard:false,icon:LF.divIcon({className:"",html,iconSize:[0,0]})});
  const mid=z=>{const r=z.r.reduce((a,b)=>b.length>a.length?b:a);let A=0,x=0,y=0;for(let i=0,j=r.length-1;i<r.length;j=i++){const f=r[j][1]*r[i][0]-r[i][1]*r[j][0];A+=f;x+=(r[j][1]+r[i][1])*f;y+=(r[j][0]+r[i][0])*f;}return[y/(3*A),x/(3*A)];};
  const build=()=>{dg=document.createElement("dialog");dg.id="smap";dg.setAttribute("aria-labelledby","szt");
-  dg.innerHTML=`<div class="sz-top"><button type="button" aria-label="Fermer la carte des secteurs">${SVGH}<path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2 id="szt">Secteurs CMP</h2></div><div class="sz-map" role="application" aria-label="Carte des secteurs. Au clavier ou au lecteur d'écran, choisissez plutôt l'arrondissement dans la liste de l'accueil."></div><div class="sz-pan" aria-live="polite"></div>`;
-  document.body.appendChild(dg);box=dg.querySelector(".sz-map");pan=dg.querySelector(".sz-pan");
+  dg.innerHTML=`<div class="sz-top"><button type="button" aria-label="Fermer">${BACK}</button><h2 id="szt">CMP de secteur</h2></div><div class="sz-map" role="application" aria-label="Carte des secteurs. Au clavier ou au lecteur d'écran, passez plutôt par l'adresse."></div><div class="sz-pan" aria-live="polite"></div>`;
+  document.body.appendChild(dg);box=dg.querySelector(".sz-map");pan=dg.querySelector(".sz-pan");if(!LF)box.remove();
   dg.querySelector(".sz-top button").addEventListener("click",close);
   dg.addEventListener("cancel",e=>{e.preventDefault();close();});
-  pan.addEventListener("click",e=>{const o=e.target.closest("[data-szopen]");if(o){hide();push("fiche:"+o.dataset.szopen);}});};
- const draw=()=>{m=LF.map(box,{zoomControl:true,keyboard:false,minZoom:10,maxZoom:17,zoomSnap:.25,maxBounds:[[43.05,5.0],[43.55,5.8]],maxBoundsViscosity:.8}).fitBounds(BV,{animate:false});
+  pan.addEventListener("click",e=>{const o=e.target.closest("[data-szopen],[data-szgo],[data-k],[data-szsub]");if(!o)return;const x=o.dataset;
+   if(x.szopen){hide();push("fiche:"+x.szopen);}
+   else if(x.szgo==="addr")askAddr();
+   else if(x.szgo==="sdf"){if(!o.matches(".sz-bk")){S.psy.day=S.psy.month="";}askSdf();}
+   else if(x.szgo)reset();
+   else if(x.k)take(sug[+x.k]);
+   else{const[a,k]=x.szsub.split("|");show(ARR_SECT[a][k][1],{where:arrLong(a)+" · "+ARR_SECT[a][k][0].split(":").pop().trim(),arr:a,sub:k,from:"addr"});}});};
+ const colors=()=>{const p=document.createElement("i");dg.appendChild(p);["aphm","chet","valvert"].forEach(k=>{p.style.color=`var(--h-${k})`;C[k]=getComputedStyle(p).color;});p.style.color="var(--surface)";C.lim=getComputedStyle(p).color;p.remove();};
+ const base=()=>m.getZoom()>=12&&tiles?.26:.5;
+ const paint=f=>{if(m)Object.entries(R).forEach(([k,l])=>{if(k[0]==="_")return;const c=C[hopOf(k)],o=f?f(k):base();if(l.o===o&&l.c===c)return;l.o=o;l.c=c;l.setStyle({color:c,fillColor:c,fillOpacity:o,opacity:o>.4?.75:.3});});};
+ const zone=(l,o)=>{if(m)ly.push(LF.polygon(l.map(z=>z.r),{renderer:R._r,stroke:false,fillColor:C[hopOf(l[0].s)],fillOpacity:o,interactive:false,smoothFactor:1.2}).addTo(m));};
+ const clear=()=>{cur=null;curS="";if(!m)return;ly.forEach(l=>m.removeLayer(l));ly=[];names.clearLayers();box.classList.remove("sel");paint();};
+ const reset=()=>{start();if(m)m.fitBounds(BV,{animate:!RM.matches,padding:[4,10]});};
+ const draw=()=>{R._r=LF.svg({padding:.2});
+  m=LF.map(box,{renderer:R._r,zoomControl:true,keyboard:false,minZoom:10,maxZoom:17,zoomSnap:.25,maxBounds:[[43.05,5.0],[43.55,5.8]],maxBoundsViscosity:.8}).fitBounds(BV,{animate:false});
   m.zoomControl.setPosition("topright");m.attributionControl.setPrefix(false);
-  if(!EMBED){const t=LF.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);t.once("tileload",()=>box.classList.remove("notile"));}
+  if(!EMBED){const t=LF.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{minZoom:12,maxZoom:19,updateWhenZooming:false,updateWhenIdle:true,keepBuffer:1,attribution:"© OpenStreetMap"}).addTo(m);t.once("tileload",()=>{tiles=true;box.classList.remove("notile");if(curS)glow();else paint();});}
   m.attributionControl.addAttribution("Quartiers : data.gouv.fr");
-  const G=SZG();[...G.q].sort((a,b)=>(b.com||0)-(a.com||0)).forEach(z=>{if(!z.s)return;z.l=LF.polygon(z.r,{className:"sz-q "+hopOf(z.s),smoothFactor:.5}).addTo(m);z.l.on("click",e=>pick(z,[e.latlng.lat,e.latlng.lng]));});
-  G.lim.forEach(l=>LF.polyline(l,{className:"sz-lim",interactive:false,smoothFactor:.5}).addTo(m));
+  const G=SZG(),S0={};G.q.forEach(z=>{if(z.s)(S0[z.s]=S0[z.s]||[]).push(z);});
+  Object.keys(S0).sort((a,b)=>(b==="Valvert")-(a==="Valvert")).forEach(k=>{R[k]=LF.polygon(S0[k].map(z=>z.r),{weight:.6,smoothFactor:1.2,interactive:false}).addTo(m);});
+  R._l=LF.polyline(G.lim,{color:C.lim,weight:2,interactive:false,smoothFactor:1.2}).addTo(m);
+  m.on("click",e=>{const p=[e.latlng.lat,e.latlng.lng],a=sectAt(p);if(a)pick(a.z,p);});
   const by={};G.q.forEach(z=>{(by[z.a]=by[z.a]||[]).push(z);});
   Object.entries(by).forEach(([a,l])=>{const c=l[0].com?mid(l[0]):ARRC[a];divi(`<span class="sz-a">${/^\d/.test(a)?(a==="1"?"1er":a+"ᵉ"):esc(arrName(a))}</span>`,c).addTo(m);});
   names=LF.layerGroup().addTo(m);m.on("zoomend",nm);};
- const nm=()=>{names.clearLayers();box.classList.toggle("z12",m.getZoom()>=11.75);if(!cur||m.getZoom()<12.25)return;
+ const nm=()=>{names.clearLayers();box.classList.toggle("z12",m.getZoom()>=11.75);if(!curS)paint();if(!cur||m.getZoom()<12.25)return;
   /* noms des quartiers du secteur : d'abord celui qu'on a touché, sans chevauchement */
   const put=[];[cur,...SZG().q.filter(z=>z.s===cur.s&&z!==cur)].forEach(z=>{if(z.com)return;const c=mid(z),p=m.latLngToContainerPoint(c),w=z.n.length*3.6+6;if(put.some(b=>Math.abs(b.x-p.x)<b.w+w&&Math.abs(b.y-p.y)<17))return;put.push({x:p.x,y:p.y,w});divi(`<span class="sz-a sz-n" style="opacity:1">${esc(z.n)}</span>`,c).addTo(names);});};
- const pick=(z,pt,o={})=>{const s=z.s,c=sectCmp(s);if(!c)return;const same=cur&&cur.s===s;cur=z;
-  const at=sectAt(pt),near=at&&at.near;
-  ly.forEach(l=>m.removeLayer(l));ly=[];box.classList.add("sel");
-  SZG().q.forEach(x=>{const e=x.l&&x.l.getElement();if(!e)return;e.classList.toggle("on",x.s===s);e.classList.toggle("here",x===z);});
-  const O=SZG().outline(s);O.forEach(r=>{const l=LF.polyline(r,{className:"sz-out",interactive:false,smoothFactor:0}).addTo(m);const e=l.getElement();if(e){e.setAttribute("pathLength","1");if(!same&&!o.now&&!RM.matches&&e.animate)e.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1000,delay:250,fill:"backwards",easing:"cubic-bezier(.3,0,.1,1)"});}ly.push(l);});
-  const g=GEO[c.id];if(g){ly.push(LF.polyline([pt,g],{className:"sz-link",interactive:false}).addTo(m),divi(`<span class="sz-pin">${IC_HOME.replace(/<path[\s\S]*<\/svg>/,'<path d="M12 5v14M5 12h14"/></svg>')}</span>`,g).addTo(m));}
-  ly.push(divi('<span class="sz-me"></span>',pt).addTo(m));
+ const glow=()=>paint(k=>k===curS?.46:tiles?.1:.22);
+ const fit=pts=>{if(!m)return;setTimeout(()=>{if(!dg.open)return;m.invalidateSize({pan:false});const wide=innerWidth>=900;m.fitBounds(LF.latLngBounds(pts),{paddingTopLeft:[wide?440:26,34],paddingBottomRight:[wide?70:26,38],maxZoom:15,animate:!RM.matches});nm();},30);};
+ const pick=(z,pt,o={})=>{const at=sectAt(pt);show(z.s,{...o,z,pt,where:(o.place||z.n)+(z.com||o.place?"":" · "+arrLong(z.a)),arr:z.a,sub:z.k||"",near:at&&at.near});};
+ /* le CMP du secteur s : carte allumée, contour tracé, réponse dans le panneau */
+ const show=(s,o)=>{const c=sectCmp(s);if(!c)return;const same=curS===s,z=o.z||null,pt=o.pt||null,g=GEO[c.id];form(false);
+  if(m){ly.forEach(l=>m.removeLayer(l));ly=[];names.clearLayers();}cur=z;curS=s;
   const tel=(c.c||[]).find(([l,v])=>telHref(v)&&!/fax/i.test(l+" "+v));
-  pan.innerHTML=`<p class="where">${esc(o.place||z.n)}${z.com?"":" · "+arrLong(z.a)}</p><h3>${esc(c.n)}</h3><p>${s==="Valvert"?"":`Secteur ${esc(s)} · `}${HOPN[hopOf(s)]}<br>${esc(c.a||"")}</p>${openBadge(c)?`<div>${openBadge(c)}</div>`:""}${near?`<p class="sz-near">Tout près d'une limite de secteur : confirmez l'adresse avec le CMP.</p>`:""}<div class="sz-act"><button type="button" class="btn primary" data-szopen="${c.id}">Voir la fiche</button>${tel?`<a class="btn" href="${telHref(tel[1])}">${ico("phone")}Appeler</a>`:""}</div><p>Une personne déjà suivie reste dans son CMP.</p>`;
+  pan.innerHTML=`<div class="sz-hd"><button type="button" class="sz-bk" data-szgo="${o.from||"start"}" aria-label="Modifier">${BACK}</button><p class="where">${esc(o.where)}</p></div><h3>${esc(c.n)}</h3><p>${s==="Valvert"?"":`Secteur ${esc(s)} · `}${HOPN[hopOf(s)]}<br>${esc(c.a||"")}</p>${openBadge(c)?`<div>${openBadge(c)}</div>`:""}${o.near?`<p class="sz-near">Tout près d'une limite de secteur : confirmez l'adresse avec le CMP.</p>`:o.num===false?`<p class="sz-near">Rue sans numéro : ajoutez-le pour être sûr du secteur.</p>`:""}<div class="sz-act"><button type="button" class="btn primary" data-szopen="${c.id}">Voir la fiche</button>${tel?`<a class="btn" href="${telHref(tel[1])}">${ico("phone")}Appeler</a>`:""}</div><p>Une personne déjà suivie reste dans son CMP.${o.from==="sdf"?" Si elle ne peut pas aller si loin, ce CMP l'oriente vers le plus proche.":""}</p>`;
   pan.scrollTop=0;
-  S.psy.how="addr";S.psy.arr=z.a;S.psy.sub=z.k||"";paintP1();if(typeof track==="function")track("secteur",s);
-  setTimeout(()=>{if(!dg.open)return;m.invalidateSize({pan:false});const b=LF.latLngBounds(O.flat().filter(p=>s!=="13G03"||z.n==="Les Îles"||p[1]>5.33));if(g)b.extend(g);b.extend(pt);const wide=innerWidth>=900;
-   const f={paddingTopLeft:[wide?440:26,34],paddingBottomRight:[wide?70:26,38],maxZoom:15};if(RM.matches||o.now)m.fitBounds(b,{...f,animate:false});else m.flyToBounds(b,{...f,duration:.85,easeLinearity:.2});nm();},30);};
- const hide=()=>{if(dg&&dg.open)dg.close();};
+  if(o.from==="sdf")S.psy.how="sdf";else{S.psy.how="addr";S.psy.arr=o.arr;S.psy.sub=o.sub||"";if(typeof track==="function")track("secteur",s);}
+  paintP1();if(!m)return;
+  box.classList.add("sel");glow();if(z&&!z.com)zone([z],.45);const O=outline(s);
+  const l=LF.polyline(O,{className:"sz-out",interactive:false,smoothFactor:1}).addTo(m),e=l.getElement();ly.push(l);
+  if(e){e.setAttribute("pathLength","1");if(!same&&!RM.matches&&e.animate)e.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:800,delay:320,fill:"backwards",easing:"cubic-bezier(.3,0,.1,1)"});}
+  if(g){if(pt)ly.push(LF.polyline([pt,g],{className:"sz-link",interactive:false}).addTo(m));ly.push(divi(`<span class="sz-pin">${IC_HOME.replace(/<path[\s\S]*<\/svg>/,'<path d="M12 5v14M5 12h14"/></svg>')}</span>`,g).addTo(m));}
+  if(pt)ly.push(divi('<span class="sz-me"></span>',pt).addTo(m));
+  fit([...O.flat().filter(p=>s!=="13G03"||(z&&z.n==="Les Îles")||p[1]>5.33),...(g?[g]:[]),...(pt?[pt]:[])]);};
+ const hide=()=>{clearTimeout(tm);if(ctl)ctl.abort();if(dg&&dg.open)dg.close();};
  const close=()=>{hide();if(history.state&&history.state.sub){skipPop++;history.back();}};
  window.szClose=()=>{if(dg&&dg.open){hide();return true;}return false;};
- window.szOpen=(pt,place)=>{if(!LF)return;if(!dg)build();cur=null;dg.showModal();if(!(history.state&&history.state.sub))try{history.pushState(Object.assign({},history.state,{sub:1}),"",location.href);}catch(_){}
-  start();box.classList.remove("sel");box.classList.toggle("dark",isDark());
-  if(!m){box.classList.add("notile");draw();}else{ly.forEach(l=>m.removeLayer(l));ly=[];names.clearLayers();SZG().q.forEach(x=>{const e=x.l&&x.l.getElement();if(e)e.classList.remove("on","here");});}
+ window.szOpen=(pt,place)=>{if(!dg)build();dg.showModal();if(!(history.state&&history.state.sub))try{history.pushState(Object.assign({},history.state,{sub:1}),"",location.href);}catch(_){}
+  start();if(!LF)return;colors();box.classList.toggle("dark",isDark());
+  if(!m){box.classList.add("notile");draw();}R._l.setStyle({color:C.lim});paint();
   requestAnimationFrame(()=>{m.invalidateSize({pan:false});m.fitBounds(BV,{animate:false,padding:[4,10]});
    const a=pt&&sectAt(pt);if(a)pick(a.z,pt,{place});});};
- /* bouton de l'accueil psychiatrie, avec un vrai aperçu des secteurs */
- const b=document.createElement("button");b.type="button";b.className="szbtn";b.id="szbtn";
- const X=lo=>(lo-5.285)*300,Y=la=>(43.395-la)*412;
- b.innerHTML=`<svg class="mini" viewBox="0 4 76 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SZG().q.filter(z=>z.s).sort((x,y)=>(y.com||0)-(x.com||0)).map(z=>{const c={aphm:"--t-csapa",chet:"--t-cmp",valvert:"--t-mob"}[hopOf(z.s)];return`<path d="${z.r.map(r=>"M"+r.filter((_,i)=>i%3===0).map(p=>X(p[1]).toFixed(1)+" "+Y(p[0]).toFixed(1)).join("L")+"Z").join("")}" fill="var(${c})" stroke="var(${c})" stroke-width=".5"/>`;}).join("")}${SZG().lim.map(l=>`<path d="M${l.map(p=>X(p[1]).toFixed(1)+" "+Y(p[0]).toFixed(1)).join("L")}" fill="none" stroke="var(--surface)" stroke-width="1"/>`).join("")}</svg><span><b>Trouver le CMP sur la carte</b><small>Touchez le quartier où vit la personne</small></span>`+SVGH+'<path d="m9 5 7 7-7 7"/></svg>';
- b.addEventListener("click",()=>szOpen());if(LF)document.getElementById("p-how").after(b);}
+ /* bouton unique de l'accueil psychiatrie, avec un vrai aperçu des secteurs */
+ const b=document.getElementById("szbtn"),X=lo=>((lo-5.285)*300).toFixed(1),Y=la=>((43.395-la)*412).toFixed(1),P=r=>"M"+r.map(p=>X(p[1])+" "+Y(p[0])).join("L");
+ b.insertAdjacentHTML("afterbegin",`<svg class="mini" viewBox="0 4 76 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${["valvert","aphm","chet"].map(h=>{const c={aphm:"--t-csapa",chet:"--t-cmp",valvert:"--t-mob"}[h];return`<path d="${SZG().q.filter(z=>z.s&&hopOf(z.s)===h).flatMap(z=>z.r.map(r=>P(r.filter((_,i)=>i%3===0))+"Z")).join("")}" fill="var(${c})" stroke="var(${c})" stroke-width=".5"/>`;}).join("")}<path d="${SZG().lim.map(P).join("")}" fill="none" stroke="var(--surface)" stroke-width="1"/></svg>`);
+ b.addEventListener("click",()=>szOpen());}
 
 /* sans adresse exacte : ouvre sur le quartier nommé, sinon la carte entière */
 const opts1=R=>{if(!R.place||R.src!=="quart")return null;const k=qKey(R.place).replace(/^(le|la|les|l) /,""),z=SZG().q.find(z=>z.a===R.arr&&qKey(z.n).replace(/^(le|la|les|l) /,"")===k);if(!z)return null;const r=z.r[0],c=[r.reduce((a,p)=>a+p[0],0)/r.length,r.reduce((a,p)=>a+p[1],0)/r.length];return inRing(c,r)?c:null;};
@@ -7682,6 +7677,7 @@ const newsEl=document.getElementById("newsheet");
 /* 29/11 : sortie publique le 30 novembre 2026 : l'historique de développement est remis à zéro.
    Pour les prochaines nouveautés, ajouter une ligne en tête : CHANGELOG.unshift(["AAAA-MM-JJ",["…"]]) et changer VERSION. */
 CHANGELOG.length=0;
+CHANGELOG.push(["2026-12-27",["Un seul bouton « Trouver le CMP de secteur d’une personne » : son adresse, son quartier sur la carte, ou sa date de naissance si elle est sans domicile","Carte des secteurs plus fluide","« Voir tous les CMP » n’affiche plus que les CMP"]]);
 CHANGELOG.push(["2026-12-25",["Photo de l’entrée pour huit lieux de plus, dont AIDES, IMAJE Santé, Le Tipi et la Maison des aidants","Photo de l’entrée pour le pôle Psychiatrie Centre de la Conception et pour la MDPH","Dix points de carte recalés sur l’adresse exacte, dont le CMP d’Allauch et le CMP La Viste"]]);
 CHANGELOG.push(["2026-12-24",["Carte des secteurs CMP : touchez le quartier où vit la personne, le CMP s’affiche","Adresse exacte dans les 2ᵉ, 6ᵉ et 15ᵉ : un seul CMP proposé, le bon","Nouveau look : urgences 15 et 3114 dès l’accueil, listes plus claires","Code postal ou adresse dans la recherche : le CMP du secteur est proposé","Corrections sur ordinateur, en mode sombre et sur les petites cartes des fiches"]]);
 CHANGELOG.push(["2026-11-30",["Première version publique de MAP · Marseille AddictoPsy"]]);

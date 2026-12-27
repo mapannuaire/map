@@ -1521,6 +1521,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .lstop{display:inline-block;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--fg);padding:1px 4px;border-radius:4px;font:500 11px/1.2 var(--body);white-space:nowrap;pointer-events:none}
 /* 29/11 : carte → fiche */
 .fiche.vt{animation:none!important}
+.fghost{position:fixed;inset:0;z-index:20;background:var(--bg);border-radius:16px;transform-origin:0 0;pointer-events:none;will-change:transform,opacity}
 ::view-transition-group(map-fiche){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,0,0,1);border-radius:16px;overflow:hidden}
 ::view-transition-old(map-fiche),::view-transition-new(map-fiche){height:100%;width:100%;object-fit:none;object-position:left top}
 ::view-transition-old(map-fiche){animation-duration:.18s}
@@ -6222,7 +6223,7 @@ function miniReal(d){
     st.lines.forEach(ref=>{const f=LINES[ref].find(x=>normStop(x[0])===k)||LINES[ref].slice().sort((a,b)=>hav(g,[a[1],a[2]])-hav(g,[b[1],b[2]]))[0];if(f&&!pos)pos=[f[1],f[2]];});
     if(!pos)return;pts.push(pos);
     LF.marker(pos,{interactive:false,keyboard:false,icon:LF.divIcon({className:"",html:`<span class="stlab">${st.lines.map(l=>`<i class="${l}">${l}</i>`).join("")}${esc(st.name)}</span>`,iconSize:null,iconAnchor:[-6,10]})}).addTo(m);});
-  if(pts.length>1)m.fitBounds(pts,{paddingTopLeft:[30,30],paddingBottomRight:[Math.min(150,box.clientWidth*.36),50],maxZoom:16});
+  if(pts.length>1)m.fitBounds(pts,{paddingTopLeft:[30,30],paddingBottomRight:[Math.min(150,box.clientWidth*.36),50],maxZoom:16,animate:false});
   LF.marker(g,{interactive:false,keyboard:false,icon:LF.divIcon({className:"",html:`<span class="lpin mm" style="--c:var(--t-${kindOf[d.id]||d.t[0]})"></span>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
   /* recalcule la taille une fois la fiche posée (aussi après l'animation carte → fiche) */
   const fix=()=>{if(box.isConnected&&m._mapPane)try{m.invalidateSize();}catch(e){}};setTimeout(fix,60);setTimeout(fix,520);
@@ -6579,28 +6580,28 @@ const canDock=()=>matchMedia("(min-width:1024px) and (hover:hover) and (pointer:
 function openFiche(id){document.documentElement.classList.remove("nofx");if(leaveT)hideNow();
   const d=D.find(x=>x.id===id);if(!d)return;
   if(!fEl.hidden&&fEl.dataset.id===id)return;
-  if(fEl.hidden){const dk=canDock();document.documentElement.classList.toggle("dock",dk);if(dk){openFicheNow(d);dockLabel();selId=id;try{markSel();}catch(_){}setTimeout(()=>{try{if(REAL.map)REAL.map.invalidateSize();}catch(_){}},60);return;}}
-  else if(document.documentElement.classList.contains("dock")){openFicheNow(d);dockLabel();selId=id;try{markSel();}catch(_){}return;}
+  if(fEl.hidden){const dk=canDock();document.documentElement.classList.toggle("dock",dk);if(dk){openFicheNow(d);ficheLater();dockLabel();selId=id;try{markSel();}catch(_){}setTimeout(()=>{try{if(REAL.map)REAL.map.invalidateSize();}catch(_){}},60);return;}}
+  else if(document.documentElement.classList.contains("dock")){openFicheNow(d);ficheLater();dockLabel();selId=id;try{markSel();}catch(_){}return;}
   /* 29/11 (v2) : la carte touchée s'agrandit jusqu'à devenir la fiche — fenêtre qui s'ouvre (clip-path), sans capture d'écran :
      les « View Transitions » faisaient un flash blanc dans la visionneuse de l'appli Claude */
   /* même ouverture partout : depuis la carte de résultat, la bulle du plan, ou à défaut une carte fictive au milieu de l'écran */
   if(fEl.hidden&&fEl.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
     const bub=document.getElementById("bubble"),src=visCard(id)||(bub&&!bub.hidden&&bub.getBoundingClientRect().height?bub:null);
     const lb=window.LASTBUB&&performance.now()-LASTBUB.t<2000?LASTBUB.r:null;const r=src?src.getBoundingClientRect():lb||{top:innerHeight*.38,left:16,right:innerWidth-16,height:150};
-    openFicheNow(d);fEl.classList.add("vt");morphFiche(r,null,0,false);return;}
-  openFicheNow(d);}
+    openFicheNow(d);fEl.classList.add("vt");morphFiche(r);return;}
+  openFicheNow(d);ficheLater();}
 function openFicheNow(d){const id=d.id;VT.tok=(VT.tok||0)+1;
   if(typeof track==="function")track("fiche",id);
   lastFocus=document.activeElement;
-  fEl.innerHTML=fiche(d);fEl.dataset.id=id;fEl.hidden=false;document.body.classList.add("locked");fEl.scrollTop=0;
-  deskFiche();miniReal(d);foldSecs();addRecent(id);
+  dropMini();fEl.innerHTML=fiche(d);fEl.dataset.id=id;fEl.hidden=false;document.body.classList.add("locked");fEl.scrollTop=0;
+  deskFiche();foldSecs();fLate=[()=>miniReal(d),()=>upd(),()=>addRecent(id)];
   const to=document.getElementById("to-"+id),send=document.getElementById("send-"+id);
   const gsend=document.getElementById("gsend-"+id)||{};
   const ml=document.getElementById("mlang-"+id),bt=document.getElementById("body-"+id);
   const upd=()=>{const lg=ml?ml.value:"pro",t=to.value.trim(),su=lg==="pro"?"MAP – "+d.n:d.n,bo=lg==="pro"?mailText(d):patientText(d,lg);if(bt)bt.value=bo;
     send.href="mailto:"+encodeURIComponent(t).replace(/%40/g,"@")+"?subject="+encodeURIComponent(su)+"&body="+encodeURIComponent(bo);
     gsend.href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(t)+"&su="+encodeURIComponent(su)+"&body="+encodeURIComponent(bo);};
-  upd();to.addEventListener("input",upd);if(ml)ml.addEventListener("change",upd);
+  to.addEventListener("input",upd);if(ml)ml.addEventListener("change",upd);
   {const okMail=()=>{const t=to.value.trim(),ok=!t||/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(t);to.setAttribute("aria-invalid",String(!ok));return ok;};
    to.addEventListener("blur",okMail);[send,gsend].forEach(a=>a&&a.addEventListener&&a.addEventListener("click",e=>{if(!okMail()){e.preventDefault();to.focus();to.setCustomValidity("Adresse e-mail incomplète");to.reportValidity();to.setCustomValidity("");}}));}
   fEl.focus({preventScroll:true});
@@ -6635,7 +6636,7 @@ function foldSecs(){fEl.querySelectorAll("section.sec").forEach(sec=>{const h=se
  },true);}
 /* 28/11 : au retour, la fiche glisse vers la droite avant de disparaître */
 let leaveT=null;
-function hideNow(){if(document.documentElement.classList.contains("dock")){document.documentElement.classList.remove("dock");setTimeout(()=>{try{if(REAL.map)REAL.map.invalidateSize();}catch(_){}},30);}clearTimeout(leaveT);leaveT=null;if(fEl.getAnimations)fEl.getAnimations({subtree:true}).forEach(a=>a.cancel());fEl.classList.remove("leaving","vt");if(fEl.hidden)return;const wasId=fEl.dataset.id;setTimeout(()=>pulsePin(wasId),VT.busy?450:80);fEl.hidden=true;fEl.innerHTML="";fEl.dataset.id="";document.body.classList.remove("locked");if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
+function hideNow(){if(document.documentElement.classList.contains("dock")){document.documentElement.classList.remove("dock");setTimeout(()=>{try{if(REAL.map)REAL.map.invalidateSize();}catch(_){}},30);}clearTimeout(leaveT);leaveT=null;if(fEl.getAnimations)fEl.getAnimations({subtree:true}).forEach(a=>a.cancel());fEl.classList.remove("leaving","vt");if(fEl.hidden)return;dropMini();const wasId=fEl.dataset.id;setTimeout(()=>pulsePin(wasId),VT.busy?450:80);fEl.hidden=true;fEl.innerHTML="";fEl.dataset.id="";document.body.classList.remove("locked");if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
 /* 29/11 : en revenant d'une fiche, son numéro sur le plan pulse un instant */
 function pulsePin(id){if(!id||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const p=document.querySelector('#lmap .lpin[data-id="'+id+'"]')||[...document.querySelectorAll('#lmap .lclu')].find(x=>(x.dataset.ids||"").includes(" "+id+" "));if(!p)return;
   p.classList.remove("pulse");void p.getBoundingClientRect();p.classList.add("pulse");setTimeout(()=>p.classList.remove("pulse"),1400);}
@@ -6643,13 +6644,17 @@ function pulsePin(id){if(!id||matchMedia("(prefers-reduced-motion:reduce)").matc
 var VT={busy:0,tok:0};
 /* 29/11 : la fiche part de la carte (même place, même taille) et s'agrandit ; le titre glisse de la carte jusqu'à l'en-tête
    (idée : carte qui s'ouvre, façon « silent-sheep-14 » de Praashoo7 sur Uiverse.io, MIT) */
-function morphFiche(r,r1,fs1,closing,done){
-  const W=innerWidth,H=innerHeight,ez="cubic-bezier(.2,0,0,1)",dur=closing?300:420;
-  const small={transform:`translateY(${r.top}px)`,clipPath:`inset(0px ${Math.max(0,W-r.right)}px ${Math.max(0,H-r.height)}px ${Math.max(0,r.left)}px round 16px)`};
-  const big={transform:"translateY(0px)",clipPath:"inset(0px 0px 0px 0px round 0px)"};
-  let a;try{a=fEl.animate(closing?[big,{...small,opacity:0}]:[{...small,opacity:.9},{...big,opacity:1}],{duration:dur,easing:closing?"cubic-bezier(.4,0,.2,1)":ez,fill:closing?"forwards":"none"});}catch(e){}
-  if(done){if(a)a.onfinish=done;else done();}
+/* 27/12 : c'est un fond uni qui grandit depuis la carte, la fiche apparaît par-dessus : rien à redessiner pendant le mouvement, même sur un téléphone lent */
+function morphFiche(r){
+  const W=innerWidth,H=innerHeight,ez="cubic-bezier(.2,0,0,1)",g=document.createElement("div");g.className="fghost";g.setAttribute("aria-hidden","true");fEl.before(g);
+  let a;try{g.animate([{transform:`translate(${r.left}px,${r.top}px) scale(${(r.right-r.left)/W},${r.height/H})`,opacity:.6},{transform:"none",opacity:1}],{duration:260,easing:ez,fill:"both"});
+    a=fEl.animate([{opacity:0,transform:"translateY(26px)"},{opacity:1,transform:"none"}],{duration:240,delay:50,easing:ez,fill:"backwards"});}catch(e){}
+  const end=()=>{g.remove();ficheLater();};if(a){a.onfinish=end;a.oncancel=end;}else end();
 }
+/* ce qui ne se voit pas tout de suite (plan interactif, textes à envoyer, « récents ») attend la fin du mouvement */
+let fLate=[],fLateT=0;
+function ficheLater(){const l=fLate,k=VT.tok;fLate=[];const step=()=>{if(k!==VT.tok||fEl.hidden)return;const f=l.shift();if(!f)return;f();if(l.length)setTimeout(step,16);};setTimeout(step,16);}
+function dropMini(){const b=fEl.querySelector(".mmreal"),m=b&&b._m;if(m)setTimeout(()=>{if(m._mapPane)try{m.remove();}catch(_){}},900);}/* après un éventuel zoom en cours */
 function clipOf(r){const W=innerWidth,H=innerHeight;return `inset(${Math.max(0,r.top)}px ${Math.max(0,W-r.right)}px ${Math.max(0,H-r.bottom)}px ${Math.max(0,r.left)}px round 16px)`;}
 function visCard(id){const c=document.querySelector('.view:not([hidden]) .card[data-id="'+id+'"]');if(!c)return null;const r=c.getBoundingClientRect();return r.bottom>40&&r.top<innerHeight-40?c:null;}
 function hideFiche(){if(fEl.hidden||leaveT)return;
@@ -7677,7 +7682,7 @@ const newsEl=document.getElementById("newsheet");
 /* 29/11 : sortie publique le 30 novembre 2026 : l'historique de développement est remis à zéro.
    Pour les prochaines nouveautés, ajouter une ligne en tête : CHANGELOG.unshift(["AAAA-MM-JJ",["…"]]) et changer VERSION. */
 CHANGELOG.length=0;
-CHANGELOG.push(["2026-12-27",["Un seul bouton « Trouver le CMP de secteur d’une personne » : son adresse, son quartier sur la carte, ou sa date de naissance si elle est sans domicile","Carte des secteurs plus fluide","« Voir tous les CMP » n’affiche plus que les CMP"]]);
+CHANGELOG.push(["2026-12-27",["Un seul bouton « Trouver le CMP de secteur d’une personne » : son adresse, son quartier sur la carte, ou sa date de naissance si elle est sans domicile","Carte des secteurs plus fluide","« Voir tous les CMP » n’affiche plus que les CMP","Ouverture des fiches plus fluide"]]);
 CHANGELOG.push(["2026-12-25",["Photo de l’entrée pour huit lieux de plus, dont AIDES, IMAJE Santé, Le Tipi et la Maison des aidants","Photo de l’entrée pour le pôle Psychiatrie Centre de la Conception et pour la MDPH","Dix points de carte recalés sur l’adresse exacte, dont le CMP d’Allauch et le CMP La Viste"]]);
 CHANGELOG.push(["2026-12-24",["Carte des secteurs CMP : touchez le quartier où vit la personne, le CMP s’affiche","Adresse exacte dans les 2ᵉ, 6ᵉ et 15ᵉ : un seul CMP proposé, le bon","Nouveau look : urgences 15 et 3114 dès l’accueil, listes plus claires","Code postal ou adresse dans la recherche : le CMP du secteur est proposé","Corrections sur ordinateur, en mode sombre et sur les petites cartes des fiches"]]);
 CHANGELOG.push(["2026-11-30",["Première version publique de MAP · Marseille AddictoPsy"]]);

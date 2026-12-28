@@ -541,6 +541,10 @@ a.card{color:inherit;text-decoration:none}
 .minimap:not(.real) .mmreal{pointer-events:none;opacity:0}
 .mmreal .leaflet-control-zoom a{width:32px;height:32px;line-height:30px;font-size:var(--fs-lg)}
 .minimap.real>.mmsvg{visibility:hidden}
+#smap::backdrop{background:none!important}
+.minimap{background:color-mix(in srgb,var(--land) 45%,var(--surface))}
+.mmreal,.minimap>.mmsvg{transition:opacity .3s ease-out}
+@media screen{.minimap.wait>.mmsvg{opacity:0;pointer-events:none}}
 .minimap>.mmlink{z-index:500}
 .mmreal .leaflet-tile-pane{filter:saturate(.55) brightness(1.03)}
 .mmreal.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5)}
@@ -1827,7 +1831,7 @@ h1,h2,h3{text-wrap:balance}
 .sz-top button svg{width:22px;height:22px}
 .sz-top h2{margin:0;font:600 var(--fs-lg)/1.2 var(--display);color:#fff}
 .sz-map{flex:1;min-height:0;background:var(--sea);z-index:0}
-.sz-map:not(.dark) .leaflet-tile-pane{opacity:.7}.sz-map:not(.notile){background:var(--land)}
+.sz-map .leaflet-tile-pane{opacity:0;transition:opacity .35s ease-out}.sz-map.tl .leaflet-tile-pane{opacity:.7}.sz-map.dark.tl .leaflet-tile-pane{opacity:1}.sz-map,.sz-map.notile{background:var(--land)}
 .sz-map.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.35)}
 .sz-map.dark .leaflet-bar a{background:var(--surface);color:var(--fg);border-color:var(--line)}
 .sz-map .leaflet-bar a{width:40px;height:40px;line-height:40px}
@@ -5231,7 +5235,7 @@ D.push(...MOB);
 Object.assign(GEO,{"mob-marss":[43.28847,5.38159],"mob-emlpp":[43.38108,5.3596]});
 
 /* ---------- Version, nouveautés, signalement ---------- */
-const VERSION="2026-12-27";
+const VERSION="2026-12-28";
 const REPORT_TO="mapannuaire@gmail.com";
 /* Dernière vérification par défaut (mois du relevé) ; une fiche peut préciser d.chk="AAAA-MM-JJ" */
 const CHK_DEFAULT="2026-10";
@@ -6202,18 +6206,22 @@ function realPins(){
 }
 function realFit(){if(REAL.on&&cur.length)drawMap(cur);}
 /* Petite carte de la fiche : vraie carte OpenStreetMap si possible, sinon le dessin reste visible */
+/* 28/12 : plus de dessin remplacé à vue par le vrai plan : fond uni, puis le plan entier (rues, lignes, point) apparaît d'un coup, en fondu */
+const miniOk=d=>!!(GEO[d.id]&&LF&&navigator.onLine&&REAL.on);
 function miniReal(d){
-  const a=fEl.querySelector(".minimap"),g=GEO[d.id];if(!a||!g||!LF||!navigator.onLine||!REAL.on)return;
+  const a=fEl.querySelector(".minimap"),g=GEO[d.id];if(!a)return;if(!miniOk(d)){a.classList.remove("wait");return;}
   const box=document.createElement("div");box.className="mmreal";a.insertBefore(box,a.firstChild);
   /* carte interactive : déplacement au doigt, zoom à deux doigts et boutons + / − */
-  const m=LF.map(box,{zoomControl:true,attributionControl:true,dragging:true,touchZoom:true,doubleClickZoom:true,scrollWheelZoom:false,boxZoom:false,keyboard:false,tap:true,minZoom:10,maxZoom:18}).setView(g,15);
+  const m=LF.map(box,{fadeAnimation:false,zoomControl:true,attributionControl:true,dragging:true,touchZoom:true,doubleClickZoom:true,scrollWheelZoom:false,boxZoom:false,keyboard:false,tap:true,minZoom:10,maxZoom:18}).setView(g,15);
   m.zoomControl.setPosition("topright");
   m.attributionControl.setPrefix(false);
   box.classList.toggle("dark",isDark());
   let ok=0,err=0;
   const t=LF.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,crossOrigin:"anonymous",attribution:"© OpenStreetMap"}).addTo(m);
-  t.on("tileload",()=>{ok++;if(ok===1)a.classList.add("real");});
-  t.on("tileerror",()=>{err++;if(!ok&&err>=3){m.remove();box.remove();a.classList.remove("real");}});
+  const reveal=()=>{if(ok&&box.isConnected){a.classList.add("real");a.classList.remove("wait");}};
+  t.on("tileload",()=>{ok++;});t.on("load",()=>setTimeout(reveal,30));
+  setTimeout(()=>{if(ok)reveal();else a.classList.remove("wait");},2500);/* réseau lent : ce qui est là, ou le dessin */
+  t.on("tileerror",()=>{err++;if(!ok&&err>=3&&m._mapPane){m.remove();box.remove();a.classList.remove("real","wait");}});
   /* lignes, stations, et nom des arrêts les plus proches */
   ["T1","T2","T3"].forEach(r=>LF.polyline(LPTS(r),{color:cssVar("--"+r.toLowerCase()),weight:4,dashArray:"7 6",opacity:.8,interactive:false}).addTo(m));
   ["M1","M2"].forEach(r=>LF.polyline(LPTS(r),{color:cssVar("--"+r.toLowerCase()),weight:5,opacity:.75,interactive:false}).addTo(m));
@@ -6585,6 +6593,7 @@ function openFiche(id){document.documentElement.classList.remove("nofx");if(leav
   /* 29/11 (v2) : la carte touchée s'agrandit jusqu'à devenir la fiche — fenêtre qui s'ouvre (clip-path), sans capture d'écran :
      les « View Transitions » faisaient un flash blanc dans la visionneuse de l'appli Claude */
   /* même ouverture partout : depuis la carte de résultat, la bulle du plan, ou à défaut une carte fictive au milieu de l'écran */
+  if(VT.plain){openFicheNow(d);fEl.classList.add("vt");setTimeout(ficheLater,280);return;}
   if(fEl.hidden&&fEl.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
     const bub=document.getElementById("bubble"),src=visCard(id)||(bub&&!bub.hidden&&bub.getBoundingClientRect().height?bub:null);
     const lb=window.LASTBUB&&performance.now()-LASTBUB.t<2000?LASTBUB.r:null;const r=src?src.getBoundingClientRect():lb||{top:innerHeight*.38,left:16,right:innerWidth-16,height:150};
@@ -6593,7 +6602,7 @@ function openFiche(id){document.documentElement.classList.remove("nofx");if(leav
 function openFicheNow(d){const id=d.id;VT.tok=(VT.tok||0)+1;
   if(typeof track==="function")track("fiche",id);
   lastFocus=document.activeElement;
-  dropMini();fEl.innerHTML=fiche(d);fEl.dataset.id=id;fEl.hidden=false;document.body.classList.add("locked");fEl.scrollTop=0;
+  dropMini();fEl.innerHTML=fiche(d);if(miniOk(d)){const mm=fEl.querySelector(".minimap");if(mm)mm.classList.add("wait");}fEl.dataset.id=id;fEl.hidden=false;document.body.classList.add("locked");fEl.scrollTop=0;
   deskFiche();foldSecs();fLate=[()=>miniReal(d),()=>upd(),()=>addRecent(id)];
   const to=document.getElementById("to-"+id),send=document.getElementById("send-"+id);
   const gsend=document.getElementById("gsend-"+id)||{};
@@ -7379,7 +7388,7 @@ const HOPN={aphm:"AP-HM",chet:"CH Édouard Toulouse",valvert:"CH Valvert"};
   dg.querySelector(".sz-top button").addEventListener("click",close);
   dg.addEventListener("cancel",e=>{e.preventDefault();close();});
   pan.addEventListener("click",e=>{const o=e.target.closest("[data-szopen],[data-szgo],[data-k],[data-szsub]");if(!o)return;const x=o.dataset;
-   if(x.szopen){hide();push("fiche:"+x.szopen);}
+   if(x.szopen){if(dg.animate&&!RM.matches){VT.plain=1;push("fiche:"+x.szopen);VT.plain=0;const end=()=>{hide();fEl.focus({preventScroll:true});};dg.animate([{opacity:1},{opacity:0}],{duration:220,delay:40,easing:"ease-out",fill:"both"}).onfinish=e=>{end();e.target.cancel();};}else{hide();push("fiche:"+x.szopen);}}
    else if(x.szgo==="addr")askAddr();
    else if(x.szgo==="sdf"){if(!o.matches(".sz-bk")){S.psy.day=S.psy.month="";}askSdf();}
    else if(x.szgo)reset();
@@ -7392,9 +7401,9 @@ const HOPN={aphm:"AP-HM",chet:"CH Édouard Toulouse",valvert:"CH Valvert"};
  const clear=()=>{cur=null;curS="";if(!m)return;ly.forEach(l=>m.removeLayer(l));ly=[];names.clearLayers();box.classList.remove("sel");paint();};
  const reset=()=>{start();if(m)m.fitBounds(BV,{animate:!RM.matches,padding:[4,10]});};
  const draw=()=>{R._r=LF.svg({padding:.2});
-  m=LF.map(box,{renderer:R._r,zoomControl:true,keyboard:false,minZoom:10,maxZoom:17,zoomSnap:.25,maxBounds:[[43.05,5.0],[43.55,5.8]],maxBoundsViscosity:.8}).fitBounds(BV,{animate:false});
+  m=LF.map(box,{fadeAnimation:false,renderer:R._r,zoomControl:true,keyboard:false,minZoom:10,maxZoom:17,zoomSnap:.25,maxBounds:[[43.05,5.0],[43.55,5.8]],maxBoundsViscosity:.8}).fitBounds(BV,{animate:false});
   m.zoomControl.setPosition("topright");m.attributionControl.setPrefix(false);
-  if(!EMBED){const t=LF.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{minZoom:12,maxZoom:19,updateWhenZooming:false,updateWhenIdle:true,keepBuffer:1,attribution:"© OpenStreetMap"}).addTo(m);t.once("tileload",()=>{tiles=true;box.classList.remove("notile");if(curS)glow();else paint();});}
+  if(!EMBED){const t=LF.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{minZoom:12,maxZoom:19,updateWhenZooming:false,updateWhenIdle:true,keepBuffer:1,attribution:"© OpenStreetMap"}).addTo(m);t.on("load",()=>{if(m.getZoom()<12)return;if(!tiles){tiles=true;box.classList.remove("notile");if(!curS)paint();}box.classList.add("tl");});m.on("zoomend",()=>{if(m.getZoom()<12)box.classList.remove("tl");});}
   m.attributionControl.addAttribution("Quartiers : data.gouv.fr");
   const G=SZG(),S0={};G.q.forEach(z=>{if(z.s)(S0[z.s]=S0[z.s]||[]).push(z);});
   Object.keys(S0).sort((a,b)=>(b==="Valvert")-(a==="Valvert")).forEach(k=>{R[k]=LF.polygon(S0[k].map(z=>z.r),{weight:.6,smoothFactor:1.2,interactive:false}).addTo(m);});
@@ -7406,7 +7415,7 @@ const HOPN={aphm:"AP-HM",chet:"CH Édouard Toulouse",valvert:"CH Valvert"};
  const nm=()=>{names.clearLayers();box.classList.toggle("z12",m.getZoom()>=11.75);if(!curS)paint();if(!cur||m.getZoom()<12.25)return;
   /* noms des quartiers du secteur : d'abord celui qu'on a touché, sans chevauchement */
   const put=[];[cur,...SZG().q.filter(z=>z.s===cur.s&&z!==cur)].forEach(z=>{if(z.com)return;const c=mid(z),p=m.latLngToContainerPoint(c),w=z.n.length*3.6+6;if(put.some(b=>Math.abs(b.x-p.x)<b.w+w&&Math.abs(b.y-p.y)<17))return;put.push({x:p.x,y:p.y,w});divi(`<span class="sz-a sz-n" style="opacity:1">${esc(z.n)}</span>`,c).addTo(names);});};
- const glow=()=>paint(k=>k===curS?.46:tiles?.1:.22);
+ const glow=()=>paint(k=>k===curS?.46:.14);
  const fit=pts=>{if(!m)return;setTimeout(()=>{if(!dg.open)return;m.invalidateSize({pan:false});const wide=innerWidth>=900;m.fitBounds(LF.latLngBounds(pts),{paddingTopLeft:[wide?440:26,34],paddingBottomRight:[wide?70:26,38],maxZoom:15,animate:!RM.matches});nm();},30);};
  const pick=(z,pt,o={})=>{const at=sectAt(pt);show(z.s,{...o,z,pt,where:(o.place||z.n)+(z.com||o.place?"":" · "+arrLong(z.a)),arr:z.a,sub:z.k||"",near:at&&at.near});};
  /* le CMP du secteur s : carte allumée, contour tracé, réponse dans le panneau */
@@ -7682,6 +7691,7 @@ const newsEl=document.getElementById("newsheet");
 /* 29/11 : sortie publique le 30 novembre 2026 : l'historique de développement est remis à zéro.
    Pour les prochaines nouveautés, ajouter une ligne en tête : CHANGELOG.unshift(["AAAA-MM-JJ",["…"]]) et changer VERSION. */
 CHANGELOG.length=0;
+CHANGELOG.push(["2026-12-28",["Les plans apparaissent en douceur, sans flash, dans les fiches et sur la carte des secteurs"]]);
 CHANGELOG.push(["2026-12-27",["Un seul bouton « Trouver le CMP de secteur d’une personne » : son adresse, son quartier sur la carte, ou sa date de naissance si elle est sans domicile","Carte des secteurs plus fluide","« Voir tous les CMP » n’affiche plus que les CMP","Ouverture des fiches plus fluide"]]);
 CHANGELOG.push(["2026-12-25",["Photo de l’entrée pour huit lieux de plus, dont AIDES, IMAJE Santé, Le Tipi et la Maison des aidants","Photo de l’entrée pour le pôle Psychiatrie Centre de la Conception et pour la MDPH","Dix points de carte recalés sur l’adresse exacte, dont le CMP d’Allauch et le CMP La Viste"]]);
 CHANGELOG.push(["2026-12-24",["Carte des secteurs CMP : touchez le quartier où vit la personne, le CMP s’affiche","Adresse exacte dans les 2ᵉ, 6ᵉ et 15ᵉ : un seul CMP proposé, le bon","Nouveau look : urgences 15 et 3114 dès l’accueil, listes plus claires","Code postal ou adresse dans la recherche : le CMP du secteur est proposé","Corrections sur ordinateur, en mode sombre et sur les petites cartes des fiches"]]);
